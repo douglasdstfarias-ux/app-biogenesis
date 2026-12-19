@@ -275,10 +275,10 @@ function vCliente(el){
       <button class="sec" onclick="go('editarCliente',{id:'${c.id}'})">Editar cadastro</button>
     </div>
     ${c.whatsapp?`<a href="https://wa.me/55${c.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener"><button class="sec" style="margin-top:10px">Chamar no WhatsApp</button></a>`:''}
-    <button class="danger" style="margin-top:18px" onclick="deleteClient('${c.id}')">Excluir cliente</button>`;
+    <details style="margin-top:18px"><summary class="mut">Opções avançadas</summary><button class="danger" style="margin-top:10px" onclick="deleteClient('${c.id}')">Excluir cliente</button></details>`;
 }
 function deleteClient(id){
-  if(!confirm('Excluir este cliente e os casos dele? Não tem volta.'))return;
+  if(prompt('Para excluir, digite EXCLUIR')!=='EXCLUIR')return;
   const caseIds=db.cases.filter(k=>k.clientId===id).map(k=>k.id);
   db.sessions=db.sessions.filter(s=>!caseIds.includes(s.caseId));
   db.photos=db.photos.filter(p=>!caseIds.includes(p.caseId));
@@ -359,12 +359,12 @@ function vCaso(el){
     <button class="sec" style="margin-top:12px" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button>
     <div class="btnrow">
       <button class="sec" onclick="toggleCaseStatus('${k.id}')">${k.status==='ativo'?'Encerrar caso':'Reativar caso'}</button>
-      <button class="danger" onclick="deleteCase('${k.id}')">Excluir caso</button>
+      <details><summary class="mut">Opções avançadas</summary><button class="danger" style="margin-top:10px" onclick="deleteCase('${k.id}')">Excluir caso</button></details>
     </div>`;
 }
 function toggleCaseStatus(id){const k=caseById(id);k.status=k.status==='ativo'?'encerrado':'ativo';save();render()}
 function deleteCase(id){
-  if(!confirm('Excluir este caso, sessões e fotos? Não tem volta.'))return;
+  if(prompt('Para excluir, digite EXCLUIR')!=='EXCLUIR')return;
   db.sessions=db.sessions.filter(s=>s.caseId!==id);
   db.photos=db.photos.filter(p=>p.caseId!==id);
   db.cases=db.cases.filter(k=>k.id!==id);
@@ -491,7 +491,7 @@ function vProtocolo(el){
         placeholder="1. Lavagem&#10;2. Secagem&#10;3. Alta frequência&#10;4. Ativos&#10;5. Vapor de ozônio">${esc(p.steps||'')}</textarea>
       <label>Observações</label><textarea name="notes">${esc(p.notes||'')}</textarea>
       <button>Salvar protocolo</button></form>
-    ${p.id?`<button class="danger" onclick="deleteProtocol('${p.id}')">Excluir protocolo</button>`:''}`;
+    ${p.id?`<details style="margin-top:14px"><summary class="mut">Opções avançadas</summary><button class="danger" style="margin-top:10px" onclick="deleteProtocol('${p.id}')">Excluir protocolo</button></details>`:''}`;
 }
 function saveProtocol(e,id){
   e.preventDefault();const f=new FormData(e.target);
@@ -502,7 +502,7 @@ function saveProtocol(e,id){
   return false;
 }
 function deleteProtocol(id){
-  if(!confirm('Excluir este protocolo?'))return;
+  if(prompt('Para excluir, digite EXCLUIR')!=='EXCLUIR')return;
   db.protocols=db.protocols.filter(p=>p.id!==id);save();go('protocolos');
 }
 /* ===== Mais: instalar, backup ===== */
