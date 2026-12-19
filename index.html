@@ -179,7 +179,7 @@ function caseCard(k,avisos=[]){
   const saldo=(Number(k.packageValue)||0)-(Number(k.paidValue)||0);
   return `<div class="card tap" onclick="go('caso',{id:'${k.id}'})">
     <div class="row">
-      ${img?`<img class="caseimg" src="${img}" alt="">`:`<div class="caseimg ph">${esc(initials(c?c.name:'?'))}</div>`}
+      <div style="flex:none;text-align:center">${img?`<img class="caseimg" src="${img}" alt="">`:`<div class="caseimg ph">${esc(initials(c?c.name:'?'))}</div>`}<div style="font-weight:800;margin-top:6px;max-width:110px">${esc(c?c.name:'Sem cliente')}</div></div>
       <div class="grow"><div class="big">${esc(k.title)}</div>
       <div class="mut">${esc(c?c.name:'Sem cliente')} · ${k.status==='ativo'?'Ativo':esc(k.status)}</div>
       ${(k.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}
