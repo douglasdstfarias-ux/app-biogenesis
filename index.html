@@ -372,7 +372,7 @@ function saveCase(e){
 /* ===== Ficha do caso ===== */
 let fotoFiltro={zona:'todas',etapa:'todas'},sessaoIdx=null,editFotos=false;
 function updatePhoto(id,field,value){const ph=db.photos.find(x=>x.id===id);if(ph){ph[field]=value;save();render()}}
-function deletePhoto(id){if(prompt('Para excluir esta foto, digite EXCLUIR')!=='EXCLUIR')return;db.photos=db.photos.filter(x=>x.id!==id);save();render()}
+function deletePhoto(id){if(!confirm('Excluir esta foto? Não tem como desfazer.'))return;db.photos=db.photos.filter(x=>x.id!==id);save();toast('Foto excluída');render()}
 function allergyBanner(c,k){
   const parts=[c&&c.allergies,k&&k.alert&&/alerg|sensib/i.test(k.alert)?k.alert:'',
     k&&k.anamnese&&k.anamnese.alergias].filter(x=>x&&!/nenhuma relatada/i.test(x));
