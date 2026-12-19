@@ -141,7 +141,24 @@ function render(){
     protocolos:vProtocolos,mais:vMais,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
     novoCaso:vNovoCaso,anamnese:vAnamnese,anamneseFicha:vAnamneseFicha,novaSessao:vNovaSessao,
     novaFoto:vNovaFoto,protocolo:vProtocolo,mensagem:vMensagem,cadeira:vCadeira}[view.tab]||vPainel)(el);
-  bindDrafts(el);bindFocusScroll(el);
+  bindDrafts(el);bindFocusScroll(el);lockExisting(el);
+}
+function lockExisting(el){
+  if(!['editarCliente','protocolo'].includes(view.tab))return;
+  if(view.tab==='protocolo'&&!view.id)return;
+  el.querySelectorAll('form').forEach(form=>{
+    let any=false;
+    form.querySelectorAll('input,textarea,select').forEach(f=>{
+      if(f.type==='file'||f.type==='checkbox')return;
+      if(String(f.value||'').trim()){f.readOnly=true;if(f.tagName==='SELECT')f.disabled=true;any=true}
+    });
+    form.querySelectorAll('input[type=checkbox]').forEach(f=>f.disabled=true);
+    if(any&&!form.querySelector('.unlockBtn')){
+      const b=document.createElement('button');b.type='button';b.className='sec unlockBtn';b.textContent='✏️ Editar informações';
+      b.onclick=()=>{form.querySelectorAll('input,textarea,select').forEach(f=>{f.readOnly=false;f.disabled=false});b.remove()};
+      form.prepend(b);
+    }
+  });
 }
 /* Campo focado sempre visível acima do teclado */
 function bindFocusScroll(el){
@@ -541,7 +558,7 @@ function vAnamnese(el){
   const k=caseById(view.id);if(!k)return goTab('casos');
   const c=clientById(k.clientId);
   const step=Math.min(view.step||0,ANAMNESE.length-1);
-  const [field,label,hint]=ANAMNESE[step],a=k.anamnese||{};
+  const [field,label,hint]=ANAMNESE[step],a=k.anamnese||{},locked=!!String(a[field]||'').trim()&&!view.editAnamnese;
   el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ ${esc(k.title)}</button>
     <h2>Avaliação guiada</h2>
     <div class="mut">${esc(c?c.name:'')} · ${esc(k.title)} · ${anamneseStatus(k)}</div>
@@ -551,7 +568,8 @@ function vAnamnese(el){
     <form data-draft="anamnese-${k.id}" data-draft-label="Anamnese de ${esc(k.title)}" class="formpad"
       onsubmit="return anamneseNext(event,'${k.id}',${step})">
       <label style="font-size:17px;color:var(--txt);font-weight:700">${label}</label>
-      <textarea name="${field}" placeholder="${esc(hint)}" style="min-height:150px">${esc(a[field]||'')}</textarea>
+      <textarea name="${field}" placeholder="${esc(hint)}" style="min-height:150px" ${locked?'readonly':''}>${esc(a[field]||'')}</textarea>
+      ${locked?`<button type="button" onclick="view.editAnamnese=true;render()">✏️ Editar</button>`:``}
       <div class="btnrow">
         <button type="button" class="sec" ${step===0?'disabled':''} onclick="anamneseGo('${k.id}',${step},${step-1})">‹ Anterior</button>
         <button type="button" class="sec" onclick="anamneseSave('${k.id}',${step})">Salvar parcial</button>
@@ -567,7 +585,7 @@ function vAnamnese(el){
 function anamneseCollect(caseId,step){
   const k=caseById(caseId),form=document.querySelector('form[data-draft]');
   const field=ANAMNESE[step][0];k.anamnese=k.anamnese||{};
-  if(form&&form.elements[field])k.anamnese[field]=form.elements[field].value.trim();
+  if(form&&form.elements[field]&&!form.elements[field].readOnly)k.anamnese[field]=form.elements[field].value.trim();
   if(k.anamnese.queixa)k.complaint=k.anamnese.queixa;
   k.alert=k.anamnese.alerta||'';save();
 }
