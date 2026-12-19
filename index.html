@@ -236,7 +236,9 @@ function fileToData(file,max=900){
     img.onerror=rej;img.src=url});
 }
 /* ===== Clientes ===== */
-let buscaCliente='',filtroTag='';
+let buscaCliente='',filtroTag='',filtroGrupo='';
+const TAGS_CAUSAS=['falha na barba','entradas','alopecia','alopecia areata','dermatite','caspa','oleosidade','coceira'];
+const TAGS_TRATAMENTOS=['terapia capilar','alta frequência','vapor de ozônio','dermaroller','ativos','hidratação'];
 function allTags(){const s=new Set();db.clients.forEach(c=>(c.tags||[]).forEach(t=>s.add(t)));
   db.cases.forEach(k=>(k.tags||[]).forEach(t=>s.add(t)));const fora=['vip','autorizou imagem','pacote 6 meses'];return[...s].filter(t=>!fora.includes(t.toLowerCase())).sort()}
 function vClientes(el){
@@ -245,8 +247,10 @@ function vClientes(el){
   el.innerHTML=`<h2>Clientes</h2>
     <input class="search" placeholder="Buscar cliente…" value="${esc(buscaCliente)}"
       oninput="buscaCliente=this.value;render();const i=document.querySelector('.search');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
-    ${allTags().length?`<div style="margin-bottom:10px"><span class="chip ${!filtroTag?'on':''}" onclick="filtroTag='';render()">Todas</span>
-      ${allTags().map(t=>`<span class="chip ${filtroTag===t?'on':''}" onclick="filtroTag='${esc(t).replace(/'/g,"\\'")}';render()">${esc(t)}</span>`).join('')}</div>`:''}
+    <div style="margin-bottom:10px"><span class="chip ${!filtroTag&&!filtroGrupo?'on':''}" onclick="filtroTag='';filtroGrupo='';render()">Todas</span>
+      <span class="chip ${filtroGrupo==='causas'?'on':''}" onclick="filtroGrupo=filtroGrupo==='causas'?'':'causas';render()">Causas</span>
+      <span class="chip ${filtroGrupo==='tratamentos'?'on':''}" onclick="filtroGrupo=filtroGrupo==='tratamentos'?'':'tratamentos';render()">Tratamentos</span>
+      ${filtroGrupo?`<div style="margin-top:8px">${(filtroGrupo==='causas'?TAGS_CAUSAS:TAGS_TRATAMENTOS).map(t=>`<span class="chip ${filtroTag===t?'on':''}" onclick="filtroTag=filtroTag==='${t}'?'':'${t}';render()">${esc(t)}</span>`).join('')}</div>`:''}</div>
     ${list.map(c=>`<div class="card tap" onclick="go('cliente',{id:'${c.id}'})"><div class="row">
       ${avatarHtml(c)}<div class="grow"><div class="big">${esc(c.name)}</div>
       <div class="mut">${esc(c.whatsapp||'Sem WhatsApp')} · ${casesOf(c.id).length} caso(s)</div>
