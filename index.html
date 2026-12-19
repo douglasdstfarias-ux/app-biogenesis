@@ -226,7 +226,7 @@ function vPainel(el){
   const atencao=ativos.filter(k=>avisos.has(k.id)).sort((a,b)=>(a.nextReturn||'9999')<(b.nextReturn||'9999')?-1:1);
   const draftList=Object.entries(drafts).filter(([,d])=>Object.keys(d).some(x=>!x.startsWith('_')&&d[x]));
   el.innerHTML=`
-    <div class="banner"><img src="icons/icon-512.png" alt="Logo Bio Genesis">
+    <div class="banner">
       <div class="brand">Bio Genesis</div><div class="title">App Bio Genesis</div>
       <div class="sub">Clientes, casos, anamnese, sessões e evolução</div></div>
     ${draftList.map(([id,d])=>`<div class="notice"><b>Rascunho esperando você</b>
@@ -936,7 +936,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 20 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 21 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 function exportBackup(){
