@@ -147,15 +147,17 @@ function lockExisting(el){
   if(!['editarCliente','protocolo'].includes(view.tab))return;
   if(view.tab==='protocolo'&&!view.id)return;
   el.querySelectorAll('form').forEach(form=>{
-    let any=false;
     form.querySelectorAll('input,textarea,select').forEach(f=>{
-      if(f.type==='file'||f.type==='checkbox')return;
-      if(String(f.value||'').trim()){f.readOnly=true;if(f.tagName==='SELECT')f.disabled=true;any=true}
+      if(f.type==='checkbox')return;
+      if(f.type==='file'||String(f.value||'').trim()){f.readOnly=true;f.disabled=true}
     });
     form.querySelectorAll('input[type=checkbox]').forEach(f=>f.disabled=true);
-    if(any&&!form.querySelector('.unlockBtn')){
+    /* Salvar também fica bloqueado: tocar sem querer não pode gravar por cima
+       (checkbox desativado nem entra no FormData e apagaria o consentimento) */
+    form.querySelectorAll('button:not([type="button"])').forEach(b=>b.disabled=true);
+    if(!form.querySelector('.unlockBtn')){
       const b=document.createElement('button');b.type='button';b.className='sec unlockBtn';b.textContent='✏️ Editar informações';
-      b.onclick=()=>{form.querySelectorAll('input,textarea,select').forEach(f=>{f.readOnly=false;f.disabled=false});b.remove()};
+      b.onclick=()=>{form.querySelectorAll('input,textarea,select,button').forEach(f=>{f.readOnly=false;f.disabled=false});b.remove()};
       form.prepend(b);
     }
   });
@@ -368,7 +370,9 @@ function saveCase(e){
   db.cases.push(k);save();clearDraft('novo-caso');toast('Caso criado 👏');go('caso',{id:k.id});return false;
 }
 /* ===== Ficha do caso ===== */
-let fotoFiltro={zona:'todas',etapa:'todas'},sessaoIdx=null;
+let fotoFiltro={zona:'todas',etapa:'todas'},sessaoIdx=null,editFotos=false;
+function updatePhoto(id,field,value){const ph=db.photos.find(x=>x.id===id);if(ph){ph[field]=value;save();render()}}
+function deletePhoto(id){if(prompt('Para excluir esta foto, digite EXCLUIR')!=='EXCLUIR')return;db.photos=db.photos.filter(x=>x.id!==id);save();render()}
 function allergyBanner(c,k){
   const parts=[c&&c.allergies,k&&k.alert&&/alerg|sensib/i.test(k.alert)?k.alert:'',
     k&&k.anamnese&&k.anamnese.alergias].filter(x=>x&&!/nenhuma relatada/i.test(x));
@@ -433,10 +437,10 @@ function vCaso(el){
         ${['todas','antes','avaliação','evolução','depois'].map(z=>`<option ${fotoFiltro.etapa===z?'selected':''}>${z}</option>`).join('')}</select>
     </div>
     <div class="photos" style="margin-top:10px">
-      ${fotos.filter(p=>p.data).map(p=>`<figure><img src="${p.data}" alt=""><figcaption>${esc(p.zone)} · ${esc(p.stage)}<br>${fmtDate(p.date)}${p.angle?'<br>'+esc(p.angle):''}</figcaption></figure>`).join('')}
+      ${fotos.filter(p=>p.data).map(p=>`<figure><img src="${p.data}" alt=""><figcaption>${esc(p.zone)} · ${esc(p.stage)}<br>${fmtDate(p.date)}${p.angle?'<br>'+esc(p.angle):''}</figcaption>${editFotos?`<select onchange="updatePhoto('${p.id}','zone',this.value)">${['topo','entradas','frontal','coroa','barba','laterais','outra'].map(z=>`<option ${p.zone===z?'selected':''}>${z}</option>`).join('')}</select><select onchange="updatePhoto('${p.id}','stage',this.value)">${['antes','avaliação','evolução','depois'].map(z=>`<option ${p.stage===z?'selected':''}>${z}</option>`).join('')}</select><button class="danger small" onclick="deletePhoto('${p.id}')">Excluir foto</button>`:''}</figure>`).join('')}
     </div>
     ${fotos.filter(p=>p.data).length?'':'<div class="card mut" style="margin-top:10px">Nenhuma foto neste filtro.</div>'}
-    <button class="sec" style="margin-top:12px" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button>
+    <div class="btnrow" style="margin-top:12px"><button class="sec" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button><button class="sec" onclick="editFotos=!editFotos;render()">${editFotos?'Concluir edição':'✏️ Editar fotos'}</button></div>
     <details class="advanced"><summary>Opções do caso</summary>
       <div class="card" style="margin-top:10px"><b>Encerrar caso</b>
         <div class="mut">Marca o caso como encerrado. Nada é apagado.</div>
@@ -558,7 +562,9 @@ function vAnamnese(el){
   const k=caseById(view.id);if(!k)return goTab('casos');
   const c=clientById(k.clientId);
   const step=Math.min(view.step||0,ANAMNESE.length-1);
-  const [field,label,hint]=ANAMNESE[step],a=k.anamnese||{},locked=!view.editAnamnese;
+  const [field,label,hint]=ANAMNESE[step],a=k.anamnese||{};
+  /* Só bloqueia o que já está preenchido; campo vazio fica livre para preencher rápido */
+  const locked=!!String(a[field]||'').trim()&&!view.editAnamnese;
   el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ ${esc(k.title)}</button>
     <h2>Avaliação guiada</h2>
     <div class="mut">${esc(c?c.name:'')} · ${esc(k.title)} · ${anamneseStatus(k)}</div>
@@ -597,12 +603,12 @@ function anamneseGo(caseId,step,next){
   anamneseCollect(caseId,step);
   if(next<0)return;
   if(next>=ANAMNESE.length)return go('anamneseFicha',{id:caseId});
-  go('anamnese',{id:caseId,step:next});
+  go('anamnese',{id:caseId,step:next,editAnamnese:view.editAnamnese});
 }
 function anamneseNext(e,caseId,step){
   e.preventDefault();anamneseCollect(caseId,step);
   if(step>=ANAMNESE.length-1){clearDraft('anamnese-'+caseId);toast('Ficha de anamnese salva 👏');go('anamneseFicha',{id:caseId})}
-  else go('anamnese',{id:caseId,step:step+1});
+  else go('anamnese',{id:caseId,step:step+1,editAnamnese:view.editAnamnese});
   return false;
 }
 /* ===== Mensagem de retorno com banner ===== */
