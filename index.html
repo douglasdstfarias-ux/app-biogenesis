@@ -122,7 +122,7 @@ const caseById=id=>db.cases.find(c=>c.id===id);
 const sessionsOf=caseId=>db.sessions.filter(s=>s.caseId===caseId).slice().sort((a,b)=>(a.date||'')<(b.date||'')?-1:1);
 const photosOf=caseId=>db.photos.filter(p=>p.caseId===caseId).slice().sort((a,b)=>(a.date||'')<(b.date||'')?-1:1);
 const casesOf=clientId=>db.cases.filter(k=>k.clientId===clientId);
-function doneSessions(k){return Math.max(sessionsOf(k.id).length, Number(k.doneSessions)||0)}
+function doneSessions(k){return k.doneSessions!=null?Number(k.doneSessions)||0:sessionsOf(k.id).length}
 /* ===== Navegação com voltar uma página por vez ===== */
 let view={tab:'painel'}; const navStack=[];
 const TABS=[['painel','⌂','Painel'],['clientes','👥','Clientes'],['casos','🗂','Casos'],['protocolos','📖','Protocolos'],['mais','☰','Mais']];
@@ -366,7 +366,7 @@ function saveCase(e){
   const k={id:uid(),clientId:f.get('clientId')||null,title:f.get('title').trim(),
     complaint:f.get('complaint').trim(),status:'ativo',
     tags:f.get('tags').split(',').map(t=>t.trim()).filter(Boolean),
-    totalSessions:parseInt(f.get('totalSessions'))||26,
+    totalSessions:parseInt(f.get('totalSessions'))||26,doneSessions:Math.max(0,parseInt(f.get('doneSessions'))||0),
     packageValue:money(f.get('packageValue')),paidValue:money(f.get('paidValue')),
     nextReturn:addDays(today(),7),createdAt:today(),anamnese:null,alert:''};
   db.cases.push(k);save();clearDraft('novo-caso');toast('Caso criado 👏');go('caso',{id:k.id});return false;
@@ -380,6 +380,7 @@ function vEditarCaso(el){
     <label>Queixa principal</label><textarea name="complaint">${esc(k.complaint||'')}</textarea>
     <label>Etiquetas (separadas por vírgula)</label><input name="tags" value="${esc((k.tags||[]).join(', '))}">
     <label>Pacote (sessões no acompanhamento de 6 meses)</label><input name="totalSessions" type="number" min="1" value="${k.totalSessions||26}">
+    <label>Sessões já feitas</label><input name="doneSessions" type="number" min="0" value="${doneSessions(k)}">
     <label>Valor do pacote (R$)</label><input name="packageValue" inputmode="decimal" value="${val(k.packageValue)}">
     <label>Valor já pago (R$)</label><input name="paidValue" inputmode="decimal" value="${val(k.paidValue)}">
     <label>Próximo retorno</label><input name="nextReturn" type="date" value="${esc(k.nextReturn||'')}">
@@ -391,7 +392,7 @@ function saveCaseEdit(e,id){
   const f=new FormData(e.target);
   Object.assign(k,{title:f.get('title').trim(),complaint:f.get('complaint').trim(),
     tags:f.get('tags').split(',').map(t=>t.trim()).filter(Boolean),
-    totalSessions:parseInt(f.get('totalSessions'))||26,
+    totalSessions:parseInt(f.get('totalSessions'))||26,doneSessions:Math.max(0,parseInt(f.get('doneSessions'))||0),
     packageValue:money(f.get('packageValue')),paidValue:money(f.get('paidValue')),
     nextReturn:f.get('nextReturn')||k.nextReturn});
   save();clearDraft('editar-caso-'+id);toast('Caso/pacote salvo 👏');go('caso',{id});return false;
