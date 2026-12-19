@@ -857,7 +857,7 @@ let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(view.tab==='mais')render()});
 
 /* ===== Financeiro Bio Genesis (aba Mais) ===== */
-let editProductId=null;
+let editProductId=null,showProductForm=false;
 const parseMoney=s=>{s=String(s||'').trim();const n=s.includes(',')?parseFloat(s.replace(/\./g,'').replace(',','.')):parseFloat(s);return isNaN(n)?0:n};
 function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
   const casos=db.cases.filter(k=>(Number(k.packageValue)||0)>0);
@@ -892,7 +892,7 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
         <div class="mut">Estoque: ${Number(p.qty)||0}${(Number(p.qty)||0)<=2?' <span class="chip warn">⚠ estoque baixo</span>':''} · Custo ${fmtMoney(p.cost)} · Venda ${fmtMoney(p.price)}</div>
         <div class="btnrow"><button class="small sec" onclick="editProductId='${p.id}';render()">✏️ Editar</button>
         <button class="small danger" onclick="deleteProduct('${p.id}')">Excluir</button></div></div>`).join('')||'<div class="mut">Nenhum produto cadastrado ainda.</div>'}
-      ${editProductId?'':prodForm(null)}
+      ${editProductId?'':(showProductForm?prodForm(null):'<button onclick="showProductForm=true;render()">+ Produto</button>')}
     </div>
     <div class="card"><b>Caixa geral</b><div class="kv">
       <div><span class="mut">Saldo total</span><b>${fmtMoney(saldoCaixa)}</b></div>
@@ -912,7 +912,7 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
 function saveProduct(e,id){e.preventDefault();const f=new FormData(e.target);
   const data={name:f.get('name').trim(),brand:f.get('brand').trim(),qty:parseInt(f.get('qty'))||0,cost:parseMoney(f.get('cost')),price:parseMoney(f.get('price'))};
   if(id){Object.assign(db.products.find(p=>p.id===id),data);editProductId=null}else db.products.push({id:uid(),...data});
-  save();toast('Produto salvo 👏');render();return false}
+  showProductForm=false;save();toast('Produto salvo 👏');render();return false}
 function deleteProduct(id){if(!confirm('Excluir este produto?'))return;db.products=db.products.filter(p=>p.id!==id);save();render()}
 function saveCash(e){e.preventDefault();const f=new FormData(e.target);
   db.cashflow.push({id:uid(),type:f.get('type'),desc:f.get('desc').trim(),value:parseMoney(f.get('value')),date:f.get('date')||today()});
@@ -936,7 +936,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 18 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 19 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 function exportBackup(){
