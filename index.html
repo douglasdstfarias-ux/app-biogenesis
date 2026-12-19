@@ -95,12 +95,14 @@ function load(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch(e){re
 let db=normalize(load(KEY,{clients:[],cases:[],sessions:[],photos:[],protocols:[]}));
 let drafts=load(DRAFTKEY,{});
 function normalize(d){
-  d={clients:[],cases:[],sessions:[],photos:[],protocols:[],...(d||{})};
+  d={clients:[],cases:[],sessions:[],photos:[],protocols:[],products:[],cashflow:[],...(d||{})};
   d.clients=d.clients.map(c=>({notes:'',whatsapp:'',consentCare:false,consentImage:false,tags:[],...c}));
   d.cases=d.cases.map(k=>({status:'ativo',tags:[],totalSessions:26,packageValue:0,paidValue:0,complaint:'',alert:'',anamnese:null,...k}));
   d.sessions=d.sessions.map(s=>({date:'',protocol:'',notes:'',result:'',...s}));
   d.photos=d.photos.map(p=>({zone:'topo',stage:'evolução',date:'',angle:'',...p}));
   d.protocols=d.protocols.map(p=>({steps:'',notes:'',...p}));
+  d.products=(d.products||[]).map(p=>({name:'',brand:'',qty:0,cost:0,price:0,...p}));
+  d.cashflow=(d.cashflow||[]).map(c=>({type:'entrada',desc:'',value:0,date:'',...c}));
   return d;
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
@@ -826,9 +828,72 @@ function deleteProtocol(id){
 /* ===== Mais: instalar, backup ===== */
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(view.tab==='mais')render()});
+
+/* ===== Financeiro Bio Genesis (aba Mais) ===== */
+let editProductId=null;
+const parseMoney=s=>{s=String(s||'').trim();const n=s.includes(',')?parseFloat(s.replace(/\./g,'').replace(',','.')):parseFloat(s);return isNaN(n)?0:n};
+function financeHtml(){
+  const casos=db.cases.filter(k=>(Number(k.packageValue)||0)>0);
+  const vendido=casos.reduce((a,k)=>a+(Number(k.packageValue)||0),0);
+  const recebido=casos.reduce((a,k)=>a+(Number(k.paidValue)||0),0);
+  const quitados=casos.filter(k=>(Number(k.paidValue)||0)>=(Number(k.packageValue)||0)).length;
+  const parciais=casos.filter(k=>(Number(k.paidValue)||0)>0&&(Number(k.paidValue)||0)<(Number(k.packageValue)||0)).length;
+  const abertos=casos.filter(k=!(Number(k.paidValue)||0)).length;
+  const parado=db.products.reduce((a,p)=>a+(Number(p.qty)||0)*(Number(p.cost)||0),0);
+  const mes=today().slice(0,7);
+  const saldoCaixa=db.cashflow.reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
+  const saldoMes=db.cashflow.filter(c=>(c.date||'').startsWith(mes)).reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
+  const prodForm=p=>`<form class="formpad" onsubmit="return saveProduct(event,'${p?p.id:''}')">
+    <label>Nome do produto</label><input name="name" required value="${esc(p?p.name:'')}" placeholder="Ex.: Óleo de rícino">
+    <label>Marca</label><input name="brand" value="${esc(p?p.brand:'')}" placeholder="Ex.: Fox Men">
+    <label>Quantidade em estoque</label><input name="qty" type="number" min="0" step="1" value="${p?p.qty:''}" placeholder="Ex.: 12">
+    <label>Custo (R$)</label><input name="cost" inputmode="decimal" value="${p?String(p.cost).replace('.',','):''}" placeholder="Ex.: 8,00">
+    <label>Preço de venda (R$)</label><input name="price" inputmode="decimal" value="${p?String(p.price).replace('.',','):''}" placeholder="Ex.: 35,00">
+    <button>${p?'Salvar produto':'Adicionar produto'}</button>
+    ${p?`<button type="button" class="sec" onclick="editProductId=null;render()">Cancelar edição</button>`:''}</form>`;
+  return `<h3>💰 Financeiro Bio Genesis</h3>
+    <div class="card"><b>Resumo dos casos</b><div class="kv">
+      <div><span class="mut">Total vendido</span><b>${fmtMoney(vendido)}</b></div>
+      <div><span class="mut">Já recebido</span><b>${fmtMoney(recebido)}</b></div>
+      <div><span class="mut">Saldo a receber</span><b>${fmtMoney(vendido-recebido)}</b></div>
+      <div><span class="mut">Casos</span><b>${quitados} quitado(s) · ${parciais} parcial(is) · ${abertos} em aberto</b></div>
+    </div></div>
+    <div class="card"><b>Produtos</b>
+      <div class="mut">Valor parado em estoque: <b>${fmtMoney(parado)}</b></div>
+      ${db.products.map(p=>editProductId===p.id?prodForm(p):`<div style="border-top:1px solid var(--line);padding:10px 0">
+        <b>${esc(p.name)}</b>${p.brand?` <span class="mut">· ${esc(p.brand)}</span>`:''}
+        <div class="mut">Estoque: ${Number(p.qty)||0}${(Number(p.qty)||0)<=2?' <span class="chip warn">⚠ estoque baixo</span>':''} · Custo ${fmtMoney(p.cost)} · Venda ${fmtMoney(p.price)}</div>
+        <div class="btnrow"><button class="small sec" onclick="editProductId='${p.id}';render()">✏️ Editar</button>
+        <button class="small danger" onclick="deleteProduct('${p.id}')">Excluir</button></div></div>`).join('')||'<div class="mut">Nenhum produto cadastrado ainda.</div>'}
+      ${editProductId?'':prodForm(null)}
+    </div>
+    <div class="card"><b>Caixa geral</b><div class="kv">
+      <div><span class="mut">Saldo total</span><b>${fmtMoney(saldoCaixa)}</b></div>
+      <div><span class="mut">Saldo do mês</span><b>${fmtMoney(saldoMes)}</b></div></div>
+      ${db.cashflow.slice().sort((a,b)=>(a.date||'')<(b.date||'')?1:-1).map(c=>`<div style="border-top:1px solid var(--line);padding:10px 0">
+        <b style="color:${c.type==='saida'?'#ff8a8a':'var(--gold2)'}">${c.type==='saida'?'−':'+'} ${fmtMoney(c.value)}</b>
+        <span class="mut">· ${esc(c.desc)} · ${fmtDate(c.date)}</span>
+        <button class="small danger" onclick="deleteCash('${c.id}')">Excluir</button></div>`).join('')||'<div class="mut">Nenhum lançamento ainda.</div>'}
+      <form class="formpad" onsubmit="return saveCash(event)">
+        <label>Tipo</label><select name="type"><option value="entrada">Entrada</option><option value="saida">Saída</option></select>
+        <label>Descrição</label><input name="desc" required placeholder="Ex.: venda de produto">
+        <label>Valor (R$)</label><input name="value" inputmode="decimal" required placeholder="Ex.: 50,00">
+        <label>Data</label><input name="date" type="date" value="${today()}">
+        <button>Lançar no caixa</button></form>
+    </div>`;
+}
+function saveProduct(e,id){e.preventDefault();const f=new FormData(e.target);
+  const data={name:f.get('name').trim(),brand:f.get('brand').trim(),qty:parseInt(f.get('qty'))||0,cost:parseMoney(f.get('cost')),price:parseMoney(f.get('price'))};
+  if(id){Object.assign(db.products.find(p=>p.id===id),data);editProductId=null}else db.products.push({id:uid(),...data});
+  save();toast('Produto salvo 👏');render();return false}
+function deleteProduct(id){if(!confirm('Excluir este produto?'))return;db.products=db.products.filter(p=>p.id!==id);save();render()}
+function saveCash(e){e.preventDefault();const f=new FormData(e.target);
+  db.cashflow.push({id:uid(),type:f.get('type'),desc:f.get('desc').trim(),value:parseMoney(f.get('value')),date:f.get('date')||today()});
+  save();toast('Lançamento salvo 👏');render();return false}
+function deleteCash(id){if(!confirm('Excluir este lançamento do caixa?'))return;db.cashflow=db.cashflow.filter(c=>c.id!==id);save();render()}
 function vMais(el){
   const standalone=window.matchMedia('(display-mode: standalone)').matches;
-  el.innerHTML=`<h2>Mais</h2><div class="mut" style="margin-bottom:12px">Backup, restauração e regras do app</div>
+  el.innerHTML=`<h2>Mais</h2><div class="mut" style="margin-bottom:12px">Financeiro, backup, restauração e regras do app</div>${financeHtml()}
     <div class="card"><b>Instalar o app</b>
       <div class="mut">${standalone?'Já está aberto como app instalado 👏'
         :'Toca no botão abaixo ou, no Chrome, nos três pontinhos → Instalar app / Adicionar à tela inicial.'}</div>
