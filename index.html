@@ -15,7 +15,7 @@
 <style>
 :root{--bg:#0a0a0a;--card:#161616;--card2:#1e1e1e;--line:#2c2c2c;--txt:#f5f0e6;--mut:#a89f8d;--gold:#d4af37;--gold2:#f0d47a;--danger:#e0655a;--ok:#7fc97f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;line-height:1.5}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.96);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
 header img{width:40px;height:40px;border-radius:10px}
@@ -23,66 +23,86 @@ header h1{font-size:19px;margin:0;font-family:Georgia,serif;letter-spacing:.4px}
 header small{color:var(--gold);display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase}
 main{padding:16px;max-width:720px;margin:0 auto}
 h2{font-family:Georgia,serif;font-size:24px;margin:4px 0 14px}
-h3{margin:18px 0 8px;font-size:16px;color:var(--gold2)}
+h3{margin:20px 0 8px;font-size:16px;color:var(--gold2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .card.tap{cursor:pointer}.card.tap:active{background:var(--card2)}
-.row{display:flex;gap:12px;align-items:center}
-.grow{flex:1;min-width:0}
-.mut{color:var(--mut);font-size:13px}
-.big{font-size:17px;font-weight:700}
+.row{display:flex;gap:12px;align-items:center}.grow{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:14.5px;line-height:1.45}.big{font-size:19px;font-weight:700;line-height:1.3}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;width:100%;color:var(--txt)}
 .stat b{font-size:28px;color:var(--gold);display:block}
-.chip{display:inline-block;background:#26220f;color:var(--gold2);border:1px solid #4a3f16;border-radius:999px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
-.chip.warn{background:#2e1a12;color:#f0a35e;border-color:#5a3418}
-button{background:var(--gold);color:#141005;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+.chip{display:inline-block;background:#26220f;color:var(--gold2);border:1px solid #4a3f16;border-radius:999px;padding:3px 10px;font-size:12px;margin:2px 4px 2px 0;cursor:pointer}
+.chip.warn{background:#2e1a12;color:#f0a35e;border-color:#5a3418}.chip.on{background:var(--gold);color:#141005;font-weight:700}
+button{background:var(--gold);color:#141005;border:0;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
 button.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
 button.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
-button.small{width:auto;padding:8px 12px;font-size:13px}
+button.small{width:auto;padding:8px 13px;font-size:13px;border-radius:999px}
+button:disabled{opacity:.45}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
-input,select,textarea{width:100%;background:#101010;border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:13px;font-size:16px}
+.btncol{display:grid;gap:10px;margin-top:10px}
+label{display:block;font-size:14.5px;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#101010;border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:14px;font-size:17px}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
 .check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--txt)}
 .check input{width:22px;height:22px;flex:none;margin:0}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(12,12,12,.98);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{background:none;color:var(--mut);border-radius:0;padding:10px 2px 8px;font-size:12px;font-weight:600}
-nav button span{display:block;font-size:20px;margin-bottom:2px}
-nav button.on{color:var(--gold)}
-.avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;background:#26220f}
+nav button span{display:block;font-size:20px;margin-bottom:2px}nav button.on{color:var(--gold)}
+.avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:#26220f}
 .avatar.ph{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold);font-size:20px}
-.caseimg{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none;background:#26220f}
-.progress{height:8px;background:#262626;border-radius:99px;overflow:hidden;margin:8px 0}
+.caseimg{width:78px;height:78px;border-radius:14px;object-fit:cover;flex:none;background:#26220f}
+.caseimg.ph{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold);font-size:22px}
+.progress{height:8px;background:#262626;border-radius:99px;overflow:hidden;margin:9px 0}
 .progress i{display:block;height:100%;background:var(--gold)}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .photos figure{margin:0}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 .photos figcaption{font-size:11px;color:var(--mut);text-align:center;margin-top:3px}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));background:#23200f;border:1px solid var(--gold);color:var(--txt);border-radius:14px;padding:13px;z-index:50;text-align:center;font-weight:600}
-.hidden{display:none!important}
-.back{background:none;color:var(--gold);width:auto;padding:6px 0;font-size:15px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));background:#23200f;border:1px solid var(--gold);color:var(--txt);border-radius:14px;padding:13px;z-index:60;text-align:center;font-weight:600}
+.hidden{display:none!important}.back{background:none;color:var(--gold);width:auto;padding:6px 0;font-size:15px}
 .search{margin-bottom:12px}
-.notice{background:#1d1a0d;border:1px solid #4a3f16;border-radius:14px;padding:12px;margin-bottom:12px}
+.notice{background:#1d1a0d;border:1px solid #4a3f16;border-radius:14px;padding:12px;margin-bottom:12px;line-height:1.45}
+.alertbox{background:#2e1a12;border:1px solid #5a3418;border-radius:14px;padding:12px;margin-bottom:12px;line-height:1.45}
 .stepbar{display:flex;gap:5px;margin:10px 0}.stepbar i{flex:1;height:5px;border-radius:9px;background:#2c2c2c}.stepbar i.on{background:var(--gold)}
-.formpad{padding-bottom:45vh}
-a{color:var(--gold2)}
+.formpad{padding-bottom:45vh}a{color:var(--gold2)}
+.banner{background:radial-gradient(circle at 85% 10%,#3a2f0d 0,#111 55%);border:1px solid #4a3f16;border-radius:20px;padding:20px 16px;text-align:center;margin-bottom:14px}
+.banner img{width:92px;height:92px;border-radius:20px}
+.banner .brand{color:var(--gold);letter-spacing:3px;font-size:12px;text-transform:uppercase;margin-top:8px}
+.banner .title{font-family:Georgia,serif;font-size:27px;margin:3px 0}
+.banner .sub{color:var(--mut);font-size:13px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.kv div{background:#101010;border:1px solid var(--line);border-radius:12px;padding:10px}
+.kv b{color:var(--gold2);display:block;font-size:17px}
+.field{border-bottom:1px solid var(--line);padding:11px 0}.field:last-child{border-bottom:0}
+.field .fl{color:var(--gold2);font-size:13px;font-weight:700;margin-bottom:3px}
+.field .fv{line-height:1.5;white-space:pre-wrap;word-break:break-word}
+details.advanced{margin-top:18px}details.advanced summary{color:var(--mut);font-size:13px;cursor:pointer;padding:8px 0}
+.timer{font-size:44px;font-weight:800;text-align:center;color:var(--gold2);font-variant-numeric:tabular-nums;margin:10px 0}
+.bannerprev{width:100%;border-radius:16px;border:1px solid #4a3f16}
+@media print{header,nav,.noprint{display:none!important}body{padding:0;background:#fff;color:#111}main{max-width:none}.card{background:#fff;border-color:#ccc;color:#111}.mut{color:#444}.field .fl{color:#7a5c00}h2,h3{color:#111}}
 </style>
 </head>
 <body>
-<header>
-  <img src="icons/icon-192.png" alt="Bio Genesis">
-  <div><small>Bio Genesis</small><h1>App Bio Genesis</h1></div>
-</header>
+<header><img src="icons/icon-192.png" alt="Bio Genesis"><div><small>Bio Genesis</small><h1>App Bio Genesis</h1></div></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <div id="toast" class="toast hidden"></div>
 <script>
 'use strict';
-/* ===== Dados locais (aparelho do Douglas) ===== */
+/* ===== Dados locais (aparelho do Douglas) — schema compatível com backup v1 ===== */
 const KEY='bioGenesisAppV1', DRAFTKEY='bioGenesisDraftsV1';
-let db=load(KEY,{clients:[],cases:[],sessions:[],photos:[],protocols:[]});
-let drafts=load(DRAFTKEY,{});
 function load(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}}
+let db=normalize(load(KEY,{clients:[],cases:[],sessions:[],photos:[],protocols:[]}));
+let drafts=load(DRAFTKEY,{});
+function normalize(d){
+  d={clients:[],cases:[],sessions:[],photos:[],protocols:[],...(d||{})};
+  d.clients=d.clients.map(c=>({notes:'',whatsapp:'',consentCare:false,consentImage:false,tags:[],...c}));
+  d.cases=d.cases.map(k=>({status:'ativo',tags:[],totalSessions:26,packageValue:0,paidValue:0,complaint:'',alert:'',anamnese:null,...k}));
+  d.sessions=d.sessions.map(s=>({date:'',protocol:'',notes:'',result:'',...s}));
+  d.photos=d.photos.map(p=>({zone:'topo',stage:'evolução',date:'',angle:'',...p}));
+  d.protocols=d.protocols.map(p=>({steps:'',notes:'',...p}));
+  return d;
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function saveDrafts(){localStorage.setItem(DRAFTKEY,JSON.stringify(drafts))}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -91,54 +111,59 @@ const today=()=>new Date().toISOString().slice(0,10);
 const fmtDate=d=>d?d.split('-').reverse().join('/'):'—';
 const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const money=s=>{const n=parseFloat(String(s||'').replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n};
+const fmtMoney=n=>'R$ '+(Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:2});
 let toastTimer;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3400)}
 const clientById=id=>db.clients.find(c=>c.id===id);
 const caseById=id=>db.cases.find(c=>c.id===id);
-const sessionsOf=caseId=>db.sessions.filter(s=>s.caseId===caseId).sort((a,b)=>a.date<b.date?-1:1);
-const photosOf=caseId=>db.photos.filter(p=>p.caseId===caseId).sort((a,b)=>a.date<b.date?-1:1);
-/* ===== Navegação ===== */
-let view={tab:'painel'};
+const sessionsOf=caseId=>db.sessions.filter(s=>s.caseId===caseId).slice().sort((a,b)=>(a.date||'')<(b.date||'')?-1:1);
+const photosOf=caseId=>db.photos.filter(p=>p.caseId===caseId).slice().sort((a,b)=>(a.date||'')<(b.date||'')?-1:1);
+const casesOf=clientId=>db.cases.filter(k=>k.clientId===clientId);
+function doneSessions(k){return Math.max(sessionsOf(k.id).length, Number(k.doneSessions)||0)}
+/* ===== Navegação com voltar uma página por vez ===== */
+let view={tab:'painel'}; const navStack=[];
 const TABS=[['painel','⌂','Painel'],['clientes','👥','Clientes'],['casos','🗂','Casos'],['protocolos','📖','Protocolos'],['mais','☰','Mais']];
-function go(tab,extra={}){view={tab,...extra};render();window.scrollTo(0,0)}
+function go(tab,extra={}){navStack.push(view);view={tab,...extra};render();window.scrollTo(0,0)}
+function goTab(tab){navStack.length=0;view={tab};render();window.scrollTo(0,0)}
+function goBack(fallback){const prev=navStack.pop();view=prev||{tab:fallback||'painel'};render();window.scrollTo(0,0)}
 function renderNav(){
-  document.getElementById('nav').innerHTML=TABS.map(([id,icon,label])=>
-    `<button class="${view.tab===id?'on':''}" onclick="go('${id}')"><span>${icon}</span>${label}</button>`).join('');
+  document.getElementById('nav').innerHTML=TABS.map(([id,icon,label])=>{
+    const on=view.tab===id||(id==='clientes'&&['cliente','novoCliente','editarCliente'].includes(view.tab))
+      ||(id==='casos'&&['caso','novoCaso','anamnese','anamneseFicha','novaSessao','novaFoto','mensagem','cadeira'].includes(view.tab))
+      ||(id==='protocolos'&&view.tab==='protocolo');
+    return `<button class="${on?'on':''}" onclick="goTab('${id}')"><span>${icon}</span>${label}</button>`}).join('');
 }
 function render(){
   renderNav();
   const el=document.getElementById('app');
   ({painel:vPainel,clientes:vClientes,cliente:vCliente,casos:vCasos,caso:vCaso,
     protocolos:vProtocolos,mais:vMais,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
-    novoCaso:vNovoCaso,anamnese:vAnamnese,novaSessao:vNovaSessao,novaFoto:vNovaFoto,
-    protocolo:vProtocolo}[view.tab]||vPainel)(el);
-  bindDrafts(el); bindFocusScroll(el);
+    novoCaso:vNovoCaso,anamnese:vAnamnese,anamneseFicha:vAnamneseFicha,novaSessao:vNovaSessao,
+    novaFoto:vNovaFoto,protocolo:vProtocolo,mensagem:vMensagem,cadeira:vCadeira}[view.tab]||vPainel)(el);
+  bindDrafts(el);bindFocusScroll(el);
 }
 /* Campo focado sempre visível acima do teclado */
 function bindFocusScroll(el){
   el.querySelectorAll('input,textarea,select').forEach(f=>{
-    f.addEventListener('focus',()=>setTimeout(()=>{
-      f.scrollIntoView({block:'center',behavior:'smooth'});
-    },320));
+    f.addEventListener('focus',()=>setTimeout(()=>f.scrollIntoView({block:'center',behavior:'smooth'}),320));
   });
 }
-/* Rascunho automático de formulários */
+if(window.visualViewport){let lastH=visualViewport.height;
+  visualViewport.addEventListener('resize',()=>{const h=visualViewport.height;
+    if(h<lastH-80){const f=document.activeElement;
+      if(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))setTimeout(()=>f.scrollIntoView({block:'center',behavior:'smooth'}),80)}
+    lastH=h});}
+/* Rascunho automático */
 function bindDrafts(el){
   el.querySelectorAll('form[data-draft]').forEach(form=>{
-    const id=form.dataset.draft;
-    const saved=drafts[id];
-    if(saved){Object.entries(saved).forEach(([k,v])=>{
-      const f=form.elements[k]; if(!f)return;
-      if(f.type==='checkbox')f.checked=!!v; else if(f.type!=='file')f.value=v;
-    });}
+    const id=form.dataset.draft,saved=drafts[id];
+    if(saved){Object.entries(saved).forEach(([k,v])=>{const f=form.elements[k];if(!f)return;
+      if(f.type==='checkbox')f.checked=!!v;else if(f.type!=='file')f.value=v})}
     form.addEventListener('input',()=>{
-      const data={};
-      [...form.elements].forEach(f=>{
-        if(!f.name||f.type==='file')return;
-        data[f.name]=f.type==='checkbox'?f.checked:f.value;
-      });
-      drafts[id]={...data,_label:form.dataset.draftLabel||'Rascunho',_tab:view.tab,_extra:view};
-      saveDrafts();
+      const data={};[...form.elements].forEach(f=>{if(!f.name||f.type==='file')return;
+        data[f.name]=f.type==='checkbox'?f.checked:f.value});
+      drafts[id]={...data,_label:form.dataset.draftLabel||'Rascunho',_extra:view};saveDrafts();
     });
   });
 }
@@ -147,144 +172,149 @@ function avatarHtml(c,cls='avatar'){
   return c&&c.avatar?`<img class="${cls}" src="${c.avatar}" alt="">`
     :`<div class="${cls} ph">${esc(initials(c?c.name:'?'))}</div>`;
 }
+function caseImg(k){const f=photosOf(k.id).filter(p=>p.data);const c=clientById(k.clientId);
+  return f.length?f[f.length-1].data:(c&&c.avatar)||''}
 function caseCard(k,avisos=[]){
-  const c=clientById(k.clientId);
-  const fotos=photosOf(k.id);
-  const img=fotos.length?fotos[fotos.length-1].data:(c&&c.avatar);
-  const done=sessionsOf(k.id).length, total=k.totalSessions||26;
+  const c=clientById(k.clientId),img=caseImg(k),done=doneSessions(k),total=k.totalSessions||26;
+  const saldo=(Number(k.packageValue)||0)-(Number(k.paidValue)||0);
   return `<div class="card tap" onclick="go('caso',{id:'${k.id}'})">
     <div class="row">
-      ${img?`<img class="caseimg" src="${img}" alt="">`:`<div class="caseimg avatar ph">${esc(initials(c?c.name:'?'))}</div>`}
-      <div class="grow">
-        <div class="big">${esc(k.title)}</div>
-        <div class="mut">${esc(c?c.name:'Sem cliente')} · ${k.status==='ativo'?'Ativo':esc(k.status)}</div>
-        ${(k.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}
-        ${avisos.map(a=>`<span class="chip warn">${esc(a)}</span>`).join('')}
-      </div><div>›</div>
+      ${img?`<img class="caseimg" src="${img}" alt="">`:`<div class="caseimg ph">${esc(initials(c?c.name:'?'))}</div>`}
+      <div class="grow"><div class="big">${esc(k.title)}</div>
+      <div class="mut">${esc(c?c.name:'Sem cliente')} · ${k.status==='ativo'?'Ativo':esc(k.status)}</div>
+      ${(k.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}
+      ${avisos.map(a=>`<span class="chip warn">${esc(a)}</span>`).join('')}</div><div>›</div>
     </div>
     <div class="progress"><i style="width:${Math.min(100,total?done/total*100:0)}%"></i></div>
     <div class="mut">Acompanhamento semanal · 6 meses · ${done}/${total} sessões · faltam ${Math.max(0,total-done)}</div>
     ${k.nextReturn?`<div class="mut">Retorno: <b style="color:var(--gold2)">${fmtDate(k.nextReturn)}</b></div>`:''}
+    ${(k.packageValue||k.paidValue)?`<div class="mut">Pacote ${fmtMoney(k.packageValue)} · Pago ${fmtMoney(k.paidValue)} · Saldo ${fmtMoney(saldo)}</div>`:''}
   </div>`;
 }
-/* ===== Painel (cada caso uma vez só, avisos juntados) ===== */
+/* ===== Painel ===== */
 function vPainel(el){
-  const ativos=db.cases.filter(k=>k.status==='ativo');
-  const em7=addDays(today(),7);
-  const avisosPorCaso=new Map();
-  const addAviso=(k,txt)=>{if(!avisosPorCaso.has(k.id))avisosPorCaso.set(k.id,[]);avisosPorCaso.get(k.id).push(txt)};
+  const ativos=db.cases.filter(k=>k.status==='ativo'),em7=addDays(today(),7);
+  const avisos=new Map();const add=(k,t)=>{if(!avisos.has(k.id))avisos.set(k.id,[]);avisos.get(k.id).push(t)};
   ativos.forEach(k=>{
-    if(k.nextReturn&&k.nextReturn<=em7)addAviso(k,k.nextReturn<today()?'Retorno atrasado':'Retorno em 7 dias');
-    const fotos=photosOf(k.id);
-    const ultima=fotos.length?fotos[fotos.length-1].date:null;
-    if(!ultima||ultima<addDays(today(),-14))addAviso(k,'Sem foto recente');
-    if(k.alert)addAviso(k,'Sinal de alerta');
+    if(k.nextReturn&&k.nextReturn<=em7)add(k,k.nextReturn<today()?'Retorno atrasado':'Retorno em 7 dias');
+    const f=photosOf(k.id),ult=f.length?f[f.length-1].date:null;
+    if(!ult||ult<addDays(today(),-14))add(k,'Sem foto recente');
+    if(k.alert)add(k,'Sinal de alerta');
+    if(!k.anamnese||!Object.values(k.anamnese).some(v=>String(v||'').trim()))add(k,'Ficha de anamnese pendente');
   });
-  const atencao=ativos.filter(k=>avisosPorCaso.has(k.id))
-    .sort((a,b)=>(a.nextReturn||'9999')<(b.nextReturn||'9999')?-1:1);
-  const draftList=Object.entries(drafts).filter(([,d])=>Object.keys(d).some(k=>!k.startsWith('_')&&d[k]));
+  const atencao=ativos.filter(k=>avisos.has(k.id)).sort((a,b)=>(a.nextReturn||'9999')<(b.nextReturn||'9999')?-1:1);
+  const draftList=Object.entries(drafts).filter(([,d])=>Object.keys(d).some(x=>!x.startsWith('_')&&d[x]));
   el.innerHTML=`
-    <h2>Painel</h2>
-    ${draftList.map(([id,d])=>`<div class="notice"><b>Rascunho esperando você</b><div class="mut">${esc(d._label||'Formulário não salvo')}</div>
+    <div class="banner"><img src="icons/icon-512.png" alt="Logo Bio Genesis">
+      <div class="brand">Bio Genesis</div><div class="title">App Bio Genesis</div>
+      <div class="sub">Clientes, casos, anamnese, sessões e evolução</div></div>
+    ${draftList.map(([id,d])=>`<div class="notice"><b>Rascunho esperando você</b>
+      <div class="mut">${esc(d._label||'Formulário não salvo')}</div>
       <div class="btnrow"><button class="small" onclick="resumeDraft('${id}')">Continuar</button>
       <button class="small sec" onclick="discardDraft('${id}')">Descartar</button></div></div>`).join('')}
     <div class="grid2">
-      <div class="stat"><b>${db.clients.length}</b>Clientes</div>
-      <div class="stat"><b>${ativos.length}</b>Casos ativos</div>
+      <button class="stat" onclick="goTab('clientes')"><b>${db.clients.length}</b>Clientes</button>
+      <button class="stat" onclick="goTab('casos')"><b>${ativos.length}</b>Casos ativos</button>
       <div class="stat"><b>${db.sessions.length}</b>Sessões</div>
       <div class="stat"><b>${db.photos.length}</b>Fotos</div>
     </div>
-    <h3>Precisa de atenção</h3>
-    ${atencao.length?atencao.map(k=>caseCard(k,avisosPorCaso.get(k.id))).join('')
+    <h3>Retornos e pendências</h3>
+    ${atencao.length?atencao.map(k=>caseCard(k,avisos.get(k.id))).join('')
       :'<div class="card mut">Nenhum retorno ou pendência agora. 👏</div>'}
-    <div class="btnrow">
-      <button onclick="go('novoCliente')">+ Novo cliente</button>
-      <button class="sec" onclick="go('novoCaso')">+ Novo caso</button>
-    </div>`;
+    <div class="btnrow"><button onclick="go('novoCliente')">+ Novo cliente</button>
+    <button class="sec" onclick="go('novoCaso')">+ Novo caso</button></div>`;
 }
 function resumeDraft(id){const d=drafts[id];if(d&&d._extra)go(d._extra.tab,d._extra)}
 function discardDraft(id){clearDraft(id);render()}
-/* ===== Imagem reduzida para caber no aparelho ===== */
 function fileToData(file,max=900){
-  return new Promise((res,rej)=>{
-    const img=new Image(),url=URL.createObjectURL(file);
+  return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
     img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));
       const cv=document.createElement('canvas');
       cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);
       cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
       URL.revokeObjectURL(url);res(cv.toDataURL('image/jpeg',.82))};
-    img.onerror=rej;img.src=url;
-  });
+    img.onerror=rej;img.src=url});
 }
 /* ===== Clientes ===== */
-let buscaCliente='';
+let buscaCliente='',filtroTag='';
+function allTags(){const s=new Set();db.clients.forEach(c=>(c.tags||[]).forEach(t=>s.add(t)));
+  db.cases.forEach(k=>(k.tags||[]).forEach(t=>s.add(t)));return[...s].sort()}
 function vClientes(el){
-  const list=db.clients.filter(c=>c.name.toLowerCase().includes(buscaCliente.toLowerCase()));
+  let list=db.clients.filter(c=>c.name.toLowerCase().includes(buscaCliente.toLowerCase()));
+  if(filtroTag)list=list.filter(c=>(c.tags||[]).includes(filtroTag)||casesOf(c.id).some(k=>(k.tags||[]).includes(filtroTag)));
   el.innerHTML=`<h2>Clientes</h2>
     <input class="search" placeholder="Buscar cliente…" value="${esc(buscaCliente)}"
       oninput="buscaCliente=this.value;render();const i=document.querySelector('.search');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+    ${allTags().length?`<div style="margin-bottom:10px"><span class="chip ${!filtroTag?'on':''}" onclick="filtroTag='';render()">Todas</span>
+      ${allTags().map(t=>`<span class="chip ${filtroTag===t?'on':''}" onclick="filtroTag='${esc(t).replace(/'/g,"\\'")}';render()">${esc(t)}</span>`).join('')}</div>`:''}
     ${list.map(c=>`<div class="card tap" onclick="go('cliente',{id:'${c.id}'})"><div class="row">
       ${avatarHtml(c)}<div class="grow"><div class="big">${esc(c.name)}</div>
-      <div class="mut">${esc(c.whatsapp||'Sem WhatsApp')} · ${db.cases.filter(k=>k.clientId===c.id).length} caso(s)</div></div><div>›</div>
+      <div class="mut">${esc(c.whatsapp||'Sem WhatsApp')} · ${casesOf(c.id).length} caso(s)</div>
+      ${(c.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><div>›</div>
     </div></div>`).join('')||'<div class="card mut">Nenhum cliente ainda.</div>'}
     <button onclick="go('novoCliente')">+ Novo cliente</button>`;
 }
 function clientForm(c,draftId,label){
   c=c||{};
-  return `<form data-draft="${draftId}" data-draft-label="${label}" class="formpad" onsubmit="return saveClient(event,'${c.id||''}','${draftId}')">
+  return `<form data-draft="${draftId}" data-draft-label="${esc(label)}" class="formpad" onsubmit="return saveClient(event,'${c.id||''}','${draftId}')">
     <label>Nome completo</label><input name="name" required value="${esc(c.name||'')}" placeholder="Ex.: João Silva">
     <label>WhatsApp</label><input name="whatsapp" inputmode="tel" value="${esc(c.whatsapp||'')}" placeholder="Ex.: 81 99999-9999">
     <label>Foto de perfil</label><input name="avatarFile" type="file" accept="image/*">
+    <label>Etiquetas (separadas por vírgula)</label><input name="tags" value="${esc((c.tags||[]).join(', '))}" placeholder="Ex.: VIP, pacote 6 meses">
     <label>Observações</label><textarea name="notes" placeholder="Ex.: prefere sábado de manhã">${esc(c.notes||'')}</textarea>
+    <h3>Consentimentos</h3>
     <label class="check"><input type="checkbox" name="consentCare" ${c.consentCare?'checked':''}> Consentiu acompanhamento e registro do caso</label>
     <label class="check"><input type="checkbox" name="consentImage" ${c.consentImage?'checked':''}> Consentiu uso de imagem (antes/depois)</label>
     <p class="mut">Rascunho salva sozinho enquanto tu digita.</p>
     <button>Salvar cliente</button></form>`;
 }
-function vNovoCliente(el){el.innerHTML=`<button class="back" onclick="go('clientes')">‹ Clientes</button><h2>Novo cliente</h2>${clientForm(null,'novo-cliente','Novo cliente')}`}
-function vEditarCliente(el){
-  const c=clientById(view.id);if(!c)return go('clientes');
-  el.innerHTML=`<button class="back" onclick="go('cliente',{id:'${c.id}'})">‹ ${esc(c.name)}</button><h2>Editar cliente</h2>${clientForm(c,'editar-'+c.id,'Editar '+c.name)}`;
-}
+function vNovoCliente(el){el.innerHTML=`<button class="back" onclick="goBack('clientes')">‹ Clientes</button><h2>Novo cliente</h2>${clientForm(null,'novo-cliente','Novo cliente')}`}
+function vEditarCliente(el){const c=clientById(view.id);if(!c)return goTab('clientes');
+  el.innerHTML=`<button class="back" onclick="goBack('clientes')">‹ ${esc(c.name)}</button><h2>Cadastro e consentimentos</h2>${clientForm(c,'editar-'+c.id,'Cadastro de '+c.name)}`}
 async function saveClient(e,id,draftId){
   e.preventDefault();const f=new FormData(e.target);
   let c=id?clientById(id):{id:uid(),createdAt:today()};
   Object.assign(c,{name:f.get('name').trim(),whatsapp:f.get('whatsapp').trim(),notes:f.get('notes').trim(),
+    tags:f.get('tags').split(',').map(t=>t.trim()).filter(Boolean),
     consentCare:!!f.get('consentCare'),consentImage:!!f.get('consentImage')});
-  const file=f.get('avatarFile');
-  if(file&&file.size)c.avatar=await fileToData(file,500);
+  const file=f.get('avatarFile');if(file&&file.size)c.avatar=await fileToData(file,500);
   if(!id)db.clients.push(c);
-  save();clearDraft(draftId);toast('Cliente salvo 👏');go('cliente',{id:c.id});
-  return false;
+  save();clearDraft(draftId);toast('Cliente salvo 👏');go('cliente',{id:c.id});return false;
 }
 function vCliente(el){
-  const c=clientById(view.id);if(!c)return go('clientes');
-  const casos=db.cases.filter(k=>k.clientId===c.id);
-  el.innerHTML=`<button class="back" onclick="go('clientes')">‹ Clientes</button>
+  const c=clientById(view.id);if(!c)return goTab('clientes');
+  const casos=casesOf(c.id);
+  el.innerHTML=`<button class="back" onclick="goBack('clientes')">‹ Clientes</button>
     <div class="row">${avatarHtml(c)}<div class="grow"><h2 style="margin:0">${esc(c.name)}</h2>
-    <div class="mut">${esc(c.whatsapp||'Sem WhatsApp')}</div></div></div>
+    <div class="mut">${esc(c.whatsapp||'Sem WhatsApp')}</div>
+    ${(c.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div>
     ${c.notes?`<div class="card" style="margin-top:12px">${esc(c.notes)}</div>`:''}
-    <div class="card">
+    <div class="btnrow">
+      <button class="small sec" onclick="go('editarCliente',{id:'${c.id}'})">Cadastro e consentimentos</button>
+      ${c.whatsapp?`<a href="https://wa.me/55${c.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener"><button class="small sec" style="width:100%">Chamar no WhatsApp</button></a>`:'<span></span>'}
+    </div>
+    <div class="card" style="margin-top:12px">
       <span class="chip">${c.consentCare?'✓ Acompanhamento consentido':'Sem consentimento de acompanhamento'}</span>
       <span class="chip">${c.consentImage?'✓ Imagem consentida':'Sem consentimento de imagem'}</span>
     </div>
-    <h3>Casos</h3>
-    ${casos.map(k=>caseCard(k)).join('')||'<div class="card mut">Nenhum caso ainda.</div>'}
-    <div class="btnrow">
-      <button onclick="go('novoCaso',{clientId:'${c.id}'})">+ Novo caso</button>
-      <button class="sec" onclick="go('editarCliente',{id:'${c.id}'})">Editar cadastro</button>
-    </div>
-    ${c.whatsapp?`<a href="https://wa.me/55${c.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener"><button class="sec" style="margin-top:10px">Chamar no WhatsApp</button></a>`:''}
-    <details style="margin-top:18px"><summary class="mut">Opções avançadas</summary><button class="danger" style="margin-top:10px" onclick="deleteClient('${c.id}')">Excluir cliente</button></details>`;
+    <h3>Casos e ficha de anamnese</h3>
+    ${casos.map(k=>`${caseCard(k)}
+      <div class="btnrow" style="margin:-4px 0 14px">
+        <button class="small" onclick="go('anamneseFicha',{id:'${k.id}'})">📋 Ficha de anamnese</button>
+        <button class="small sec" onclick="go('anamnese',{id:'${k.id}',step:0})">Avaliação guiada</button>
+      </div>`).join('')||'<div class="card mut">Nenhum caso ainda. Cria um caso para abrir a ficha de anamnese.</div>'}
+    <button onclick="go('novoCaso',{clientId:'${c.id}'})">+ Novo caso</button>
+    <details class="advanced"><summary>Opções avançadas</summary>
+      <button class="danger" style="margin-top:10px" onclick="deleteClient('${c.id}')">Excluir cliente</button></details>`;
 }
 function deleteClient(id){
   if(prompt('Para excluir, digite EXCLUIR')!=='EXCLUIR')return;
-  const caseIds=db.cases.filter(k=>k.clientId===id).map(k=>k.id);
-  db.sessions=db.sessions.filter(s=>!caseIds.includes(s.caseId));
-  db.photos=db.photos.filter(p=>!caseIds.includes(p.caseId));
+  const ids=casesOf(id).map(k=>k.id);
+  db.sessions=db.sessions.filter(s=>!ids.includes(s.caseId));
+  db.photos=db.photos.filter(p=>!ids.includes(p.caseId));
   db.cases=db.cases.filter(k=>k.clientId!==id);
   db.clients=db.clients.filter(c=>c.id!==id);
-  save();toast('Cliente excluído');go('clientes');
+  save();toast('Cliente excluído');goTab('clientes');
 }
 /* ===== Casos ===== */
 function vCasos(el){
@@ -293,12 +323,10 @@ function vCasos(el){
     <button onclick="go('novoCaso')">+ Novo caso</button>`;
 }
 function vNovoCaso(el){
-  el.innerHTML=`<button class="back" onclick="go('casos')">‹ Casos</button><h2>Novo caso</h2>
+  el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ Casos</button><h2>Novo caso</h2>
   <form data-draft="novo-caso" data-draft-label="Novo caso" class="formpad" onsubmit="return saveCase(event)">
-    <label>Cliente</label><select name="clientId">
-      <option value="">Sem cliente vinculado</option>
-      ${db.clients.map(c=>`<option value="${c.id}" ${view.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
-    </select>
+    <label>Cliente</label><select name="clientId"><option value="">Sem cliente vinculado</option>
+      ${db.clients.map(c=>`<option value="${c.id}" ${view.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <label>Título do caso</label><input name="title" required placeholder="Ex.: Falha visível na barba">
     <label>Queixa principal</label><textarea name="complaint" placeholder="Ex.: entradas aumentando há 6 meses"></textarea>
     <label>Etiquetas (separadas por vírgula)</label><input name="tags" placeholder="Ex.: entradas, oleosidade, caspa">
@@ -308,8 +336,6 @@ function vNovoCaso(el){
     <p class="mut">Rascunho salva sozinho enquanto tu digita.</p>
     <button>Criar caso</button></form>`;
 }
-const money=s=>{const n=parseFloat(String(s||'').replace(/\./g,'').replace(',','.'));return isNaN(n)?0:n};
-const fmtMoney=n=>'R$ '+(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2});
 function saveCase(e){
   e.preventDefault();const f=new FormData(e.target);
   const k={id:uid(),clientId:f.get('clientId')||null,title:f.get('title').trim(),
@@ -318,234 +344,490 @@ function saveCase(e){
     totalSessions:parseInt(f.get('totalSessions'))||26,
     packageValue:money(f.get('packageValue')),paidValue:money(f.get('paidValue')),
     nextReturn:addDays(today(),7),createdAt:today(),anamnese:null,alert:''};
-  db.cases.push(k);save();clearDraft('novo-caso');toast('Caso criado 👏');go('caso',{id:k.id});
-  return false;
+  db.cases.push(k);save();clearDraft('novo-caso');toast('Caso criado 👏');go('caso',{id:k.id});return false;
 }
-let fotoFiltro={zona:'todas',etapa:'todas'};
+/* ===== Ficha do caso ===== */
+let fotoFiltro={zona:'todas',etapa:'todas'},sessaoIdx=null;
+function allergyBanner(c,k){
+  const parts=[c&&c.allergies,k&&k.alert&&/alerg|sensib/i.test(k.alert)?k.alert:'',
+    k&&k.anamnese&&k.anamnese.alergias].filter(x=>x&&!/nenhuma relatada/i.test(x));
+  const uniq=[...new Set(parts.map(x=>x.trim()))];
+  return uniq.length?`<div class="alertbox">⚠ <b>ALERGIA / SENSIBILIDADE:</b> ${esc(uniq.join(' · '))}<br>
+    <span class="mut">Confira antes de aplicar qualquer produto ou aparelho.</span></div>`:'';
+}
 function vCaso(el){
-  const k=caseById(view.id);if(!k)return go('casos');
+  const k=caseById(view.id);if(!k)return goTab('casos');
   const c=clientById(k.clientId),sessoes=sessionsOf(k.id);
+  if(sessaoIdx===null||sessaoIdx>=sessoes.length)sessaoIdx=Math.max(0,sessoes.length-1);
+  const sAtual=sessoes[sessaoIdx];
   let fotos=photosOf(k.id);
   if(fotoFiltro.zona!=='todas')fotos=fotos.filter(p=>p.zone===fotoFiltro.zona);
   if(fotoFiltro.etapa!=='todas')fotos=fotos.filter(p=>p.stage===fotoFiltro.etapa);
-  const saldo=(k.packageValue||0)-(k.paidValue||0);
-  el.innerHTML=`<button class="back" onclick="go('casos')">‹ Casos</button>
-    ${caseCard(k)}
-    ${k.complaint?`<div class="card"><b>Queixa:</b> ${esc(k.complaint)}</div>`:''}
-    ${k.alert?`<div class="notice">⚠ <b>Sinal de alerta:</b> ${esc(k.alert)}</div>`:''}
-    <div class="card"><b>Pacote 6 meses</b><div class="mut">Valor ${fmtMoney(k.packageValue)} · Pago ${fmtMoney(k.paidValue)} · Saldo ${fmtMoney(saldo)}</div></div>
-    <div class="btnrow">
-      <button onclick="go('anamnese',{id:'${k.id}',step:0})">${k.anamnese?'Ver / editar anamnese':'Ficha de anamnese'}</button>
-      <button class="sec" onclick="go('novaSessao',{id:'${k.id}'})">+ Sessão</button>
+  const done=doneSessions(k),total=k.totalSessions||26;
+  const saldo=(Number(k.packageValue)||0)-(Number(k.paidValue)||0);
+  const ultima=sessoes[sessoes.length-1];
+  el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ Voltar</button>
+    ${caseCard(k)}${allergyBanner(c,k)}
+    ${k.alert?`<div class="alertbox">⚠ <b>Sinal fora do escopo registrado:</b> ${esc(k.alert)}<br>
+      <span class="mut">Encaminhar a profissional de saúde e registrar na ficha.</span></div>`:''}
+    <button class="small" onclick="go('anamneseFicha',{id:'${k.id}'})">📋 Anamnese · ${anamneseStatus(k)} ›</button>
+    <div class="btncol">
+      <button onclick="go('cadeira',{id:'${k.id}'})">▶ Iniciar sessão</button>
+      <div class="mut" style="text-align:center">Atendimento na cadeira: checklist do protocolo, cronômetro e foto guiada por zona.</div>
     </div>
-    <h3>Sessões (${sessoes.length})</h3>
-    ${sessoes.slice().reverse().map(s=>`<div class="card"><b>${fmtDate(s.date)}</b> · ${esc(s.protocol||'Sessão')}
-      <div class="mut">${esc(s.notes||'')}</div>
-      ${s.result?`<div class="mut">Resultado relatado: ${esc(s.result)}</div>`:''}</div>`).join('')
-      ||'<div class="card mut">Nenhuma sessão registrada.</div>'}
-    <h3>Fotos de evolução</h3>
+    <div class="btnrow">
+      <button class="sec" onclick="go('novaSessao',{id:'${k.id}'})">Nova sessão</button>
+      <button class="sec" onclick="go('novaFoto',{id:'${k.id}'})">Foto evolução</button>
+      <button class="sec" onclick="go('mensagem',{id:'${k.id}'})">Mensagem de retorno</button>
+      <button class="sec" onclick="window.print()">Ficha p/ PDF</button>
+    </div>
+    ${ultima?`<button class="sec" style="margin-top:10px" onclick="repetirSessao('${k.id}')">Repetir última sessão (${fmtDate(ultima.date)})</button>`
+      :'<div class="mut" style="margin-top:10px">Repetir última sessão aparece depois da primeira sessão registrada.</div>'}
+    ${k.complaint?`<div class="card" style="margin-top:12px"><b>Queixa principal:</b><div class="mut">${esc(k.complaint)}</div></div>`:''}
+    <div class="card"><b>Pacote de tratamento</b>
+      <div class="progress"><i style="width:${Math.min(100,total?done/total*100:0)}%"></i></div>
+      <div class="kv">
+        <div><span class="mut">Sessões</span><b>${done}/${total}</b><span class="mut">faltam ${Math.max(0,total-done)}</span></div>
+        <div><span class="mut">Próximo retorno</span><b>${fmtDate(k.nextReturn)}</b></div>
+        <div><span class="mut">Valor total</span><b>${fmtMoney(k.packageValue)}</b></div>
+        <div><span class="mut">Valor pago</span><b>${fmtMoney(k.paidValue)}</b></div>
+        <div><span class="mut">Saldo</span><b>${fmtMoney(saldo)}</b></div>
+        <div><span class="mut">Situação</span><b>${saldo<=0?'Quitado':(k.paidValue>0?'Parcial':'Em aberto')}</b></div>
+      </div></div>
+    <h3>Linha do tempo · ${sessoes.length} sessões</h3>
+    ${sAtual?`<div class="card"><b>Sessão ${sessaoIdx+1} · ${fmtDate(sAtual.date)}</b>
+      <div class="mut">${esc(sAtual.protocol||'Sessão')}${sAtual.durationSeconds?' · '+fmtDur(sAtual.durationSeconds):''}</div>
+      ${sAtual.notes?`<div style="margin-top:6px;line-height:1.5">${esc(sAtual.notes)}</div>`:''}
+      ${sAtual.result?`<div class="mut">Resultado relatado: ${esc(sAtual.result)}</div>`:''}
+      <div class="btnrow">
+        <button class="small sec" ${sessaoIdx===0?'disabled':''} onclick="sessaoIdx--;render()">‹ Anterior</button>
+        <button class="small sec" ${sessaoIdx>=sessoes.length-1?'disabled':''} onclick="sessaoIdx++;render()">Próxima ›</button>
+      </div><div class="mut" style="text-align:center;margin-top:6px">${sessaoIdx+1} de ${sessoes.length}</div></div>`
+      :'<div class="card mut">Nenhuma sessão ainda.</div>'}
+    <h3>Fotos de evolução (${photosOf(k.id).length})</h3>
     <div class="grid2">
       <select onchange="fotoFiltro.zona=this.value;render()">
-        ${['todas','topo','entradas','coroa','barba','laterais'].map(z=>`<option ${fotoFiltro.zona===z?'selected':''}>${z}</option>`).join('')}
-      </select>
+        ${['todas','topo','entradas','frontal','coroa','barba','laterais','outra'].map(z=>`<option ${fotoFiltro.zona===z?'selected':''}>${z}</option>`).join('')}</select>
       <select onchange="fotoFiltro.etapa=this.value;render()">
-        ${['todas','antes','avaliação','evolução','depois'].map(z=>`<option ${fotoFiltro.etapa===z?'selected':''}>${z}</option>`).join('')}
-      </select>
+        ${['todas','antes','avaliação','evolução','depois'].map(z=>`<option ${fotoFiltro.etapa===z?'selected':''}>${z}</option>`).join('')}</select>
     </div>
     <div class="photos" style="margin-top:10px">
-      ${fotos.map(p=>`<figure><img src="${p.data}" alt=""><figcaption>${esc(p.zone)} · ${esc(p.stage)}<br>${fmtDate(p.date)}</figcaption></figure>`).join('')}
+      ${fotos.filter(p=>p.data).map(p=>`<figure><img src="${p.data}" alt=""><figcaption>${esc(p.zone)} · ${esc(p.stage)}<br>${fmtDate(p.date)}${p.angle?'<br>'+esc(p.angle):''}</figcaption></figure>`).join('')}
     </div>
-    ${fotos.length?'':'<div class="card mut" style="margin-top:10px">Nenhuma foto neste filtro.</div>'}
+    ${fotos.filter(p=>p.data).length?'':'<div class="card mut" style="margin-top:10px">Nenhuma foto neste filtro.</div>'}
     <button class="sec" style="margin-top:12px" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button>
-    <details style="margin-top:14px"><summary class="mut">Opções do caso</summary>
-      <button class="sec" style="margin-top:10px" onclick="toggleCaseStatus('${k.id}')">${k.status==='ativo'?'Encerrar caso':'Reativar caso'}</button>
-      <button class="danger" style="margin-top:10px" onclick="deleteCase('${k.id}')">Excluir caso</button>
+    <details class="advanced"><summary>Opções do caso</summary>
+      <div class="card" style="margin-top:10px"><b>Encerrar caso</b>
+        <div class="mut">Marca o caso como encerrado. Nada é apagado.</div>
+        <button class="sec" style="margin-top:10px" onclick="toggleCaseStatus('${k.id}')">${k.status==='ativo'?'Encerrar caso':'Reativar caso'}</button></div>
+      <div class="card"><b style="color:var(--danger)">Excluir caso</b>
+        <div class="mut">Excluir apaga o caso, a ficha de anamnese, todas as sessões e fotos dele. Não tem como desfazer.</div>
+        <button class="danger" style="margin-top:10px" onclick="deleteCase('${k.id}')">Excluir caso</button></div>
     </details>`;
 }
-function toggleCaseStatus(id){const k=caseById(id);k.status=k.status==='ativo'?'encerrado':'ativo';save();render()}
+function fmtDur(s){s=Math.round(s||0);const m=Math.floor(s/60),r=s%60;return m+'min '+String(r).padStart(2,'0')+'s'}
+function toggleCaseStatus(id){const k=caseById(id);
+  if(k.status==='ativo'&&!confirm('Encerrar este caso mesmo? Nada é apagado.'))return;
+  k.status=k.status==='ativo'?'encerrado':'ativo';save();toast(k.status==='ativo'?'Caso reativado':'Caso encerrado');render()}
 function deleteCase(id){
   if(prompt('Para excluir, digite EXCLUIR')!=='EXCLUIR')return;
   db.sessions=db.sessions.filter(s=>s.caseId!==id);
   db.photos=db.photos.filter(p=>p.caseId!==id);
   db.cases=db.cases.filter(k=>k.id!==id);
-  save();toast('Caso excluído');go('casos');
+  save();toast('Caso excluído');goTab('casos');
+}
+function repetirSessao(caseId){
+  const sessoes=sessionsOf(caseId),ultima=sessoes[sessoes.length-1];if(!ultima)return;
+  go('novaSessao',{id:caseId,repeat:ultima.id});
 }
 function vNovaSessao(el){
-  const k=caseById(view.id);if(!k)return go('casos');
-  el.innerHTML=`<button class="back" onclick="go('caso',{id:'${k.id}'})">‹ ${esc(k.title)}</button><h2>Nova sessão</h2>
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  const rep=view.repeat?db.sessions.find(s=>s.id===view.repeat):null;
+  el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ ${esc(k.title)}</button>
+  <h2>${rep?'Repetir última sessão':'Nova sessão'}</h2>
+  ${rep?'<div class="notice">Pré-preenchido da última sessão. Confira data, reação e observações antes de salvar.</div>':''}
   <form data-draft="sessao-${k.id}" data-draft-label="Sessão de ${esc(k.title)}" class="formpad" onsubmit="return saveSession(event,'${k.id}')">
-    <label>Data</label><input name="date" type="date" value="${today()}">
-    <label>Protocolo usado</label><select name="protocol">
-      <option value="">— escolher —</option>
-      ${db.protocols.map(p=>`<option>${esc(p.name)}</option>`).join('')}
-    </select>
-    <label>O que foi feito</label><textarea name="notes" placeholder="Ex.: lavagem, alta frequência, ativos, vapor de ozônio"></textarea>
-    <label>Resultado relatado pelo cliente</label><textarea name="result" placeholder="Ex.: menos coceira na semana"></textarea>
+    <label>Data da sessão</label><input name="date" type="date" value="${today()}">
+    <label>Protocolo aplicado</label><select name="protocol"><option value="">— escolher —</option>
+      ${db.protocols.map(p=>`<option ${rep&&rep.protocol===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+    <label>O que foi feito / checklist</label><textarea name="notes" placeholder="Ex.: lavagem, alta frequência, ativos, vapor de ozônio">${esc(rep?rep.notes||'':'')}</textarea>
+    <label>Parâmetros reais</label><textarea name="parameters">${esc(rep?rep.parameters||'':'')}</textarea>
+    <label>Ativos e quantidades reais</label><textarea name="actives">${esc(rep?rep.actives||'':'')}</textarea>
+    <label>Reação / intercorrência</label><textarea name="result" placeholder="Ex.: menos coceira na semana"></textarea>
+    <label>Orientação dada para casa</label><textarea name="guidance">${esc(rep?rep.guidance||'':'')}</textarea>
     <label>Próximo retorno</label><input name="nextReturn" type="date" value="${addDays(today(),7)}">
-    <button>Salvar sessão</button></form>`;
+    <button>${rep?'Registrar sessão repetida':'Registrar sessão'}</button></form>`;
 }
 function saveSession(e,caseId){
   e.preventDefault();const f=new FormData(e.target);
   db.sessions.push({id:uid(),caseId,date:f.get('date'),protocol:f.get('protocol'),
-    notes:f.get('notes').trim(),result:f.get('result').trim()});
+    notes:f.get('notes').trim(),parameters:f.get('parameters').trim(),actives:f.get('actives').trim(),
+    result:f.get('result').trim(),guidance:f.get('guidance').trim()});
   const k=caseById(caseId);if(f.get('nextReturn'))k.nextReturn=f.get('nextReturn');
-  save();clearDraft('sessao-'+caseId);toast('Sessão registrada 👏');go('caso',{id:caseId});
-  return false;
+  sessaoIdx=null;save();clearDraft('sessao-'+caseId);toast('Sessão registrada 👏');go('caso',{id:caseId});return false;
 }
 function vNovaFoto(el){
-  const k=caseById(view.id);if(!k)return go('casos');
-  el.innerHTML=`<button class="back" onclick="go('caso',{id:'${k.id}'})">‹ ${esc(k.title)}</button><h2>Nova foto</h2>
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ ${esc(k.title)}</button><h2>Foto de evolução</h2>
+  <div class="notice">Padroniza luz, ângulo e distância para comparar depois.</div>
   <form class="formpad" onsubmit="return savePhoto(event,'${k.id}')">
     <label>Foto</label><input name="file" type="file" accept="image/*" required>
-    <label>Zona</label><select name="zone">${['topo','entradas','coroa','barba','laterais'].map(z=>`<option>${z}</option>`).join('')}</select>
+    <label>Zona</label><select name="zone">${['topo','entradas','frontal','coroa','barba','laterais','outra'].map(z=>`<option>${z}</option>`).join('')}</select>
     <label>Etapa</label><select name="stage">${['antes','avaliação','evolução','depois'].map(z=>`<option>${z}</option>`).join('')}</select>
     <label>Data</label><input name="date" type="date" value="${today()}">
     <label>Observação de ângulo</label><input name="angle" placeholder="Ex.: mesma luz, de cima">
-    <button>Salvar foto</button></form>`;
+    <button>Salvar foto no caso</button></form>`;
 }
 async function savePhoto(e,caseId){
   e.preventDefault();const f=new FormData(e.target),file=f.get('file');
   if(!file||!file.size)return false;
-  db.photos.push({id:uid(),caseId,data:await fileToData(file,1000),zone:f.get('zone'),
+  db.photos.push({id:uid(),caseId,data:await fileToData(file,1200),zone:f.get('zone'),
     stage:f.get('stage'),date:f.get('date'),angle:f.get('angle').trim()});
-  save();toast('Foto salva 👏');go('caso',{id:caseId});
-  return false;
+  save();toast('Foto salva 👏');go('caso',{id:caseId});return false;
 }
-/* ===== Anamnese assistida (ficha única, uma etapa por vez) ===== */
+/* ===== Ficha única de anamnese ===== */
 const ANAMNESE=[
-  ['queixa','Queixa principal','O que mais incomoda? Ex.: falha nas entradas há 1 ano'],
-  ['historico','Histórico','Quando começou? Já fez algum tratamento? Ex.: minoxidil por 3 meses'],
-  ['rotina','Rotina capilar','Lavagens por semana, produtos que usa. Ex.: lava dia sim dia não, shampoo anticaspa'],
-  ['saude','Saúde geral','Doenças, remédios contínuos. Ex.: pressão alta, losartana'],
-  ['alergias','Alergias e sensibilidade','Ex.: alergia a perfume forte, couro sensível'],
-  ['sinais','Sinais observados','Caspa, oleosidade, coceira, vermelhidão, dor. Ex.: caspa seca + coceira'],
-  ['alerta','Sinal fora do escopo / alerta','Algo para encaminhar a médico? Ex.: ferida que não cicatriza'],
-  ['objetivo','Objetivo do cliente','Ex.: preencher entradas para foto do casamento'],
-  ['plano','Plano combinado','Ex.: pacote 6 meses, retorno semanal, fotos mensais'],
+  ['queixa','1 · Queixa principal','O que incomoda ele? Ex.: falha nas entradas há 1 ano'],
+  ['historico','2 · Histórico','Quando começou? Já tentou alguma coisa antes? Ex.: tônico por 3 meses'],
+  ['rotina','3 · Produtos e rotina capilar','Lavagens, produtos, química, calor, corte/barba. Ex.: lava dia sim dia não'],
+  ['saude','4 · Saúde relatada','Condições, medicamentos, procedimento recente, implante/prótese'],
+  ['alergias','5 · Alergias e sensibilidade','Ex.: alergia a perfume forte, couro sensível — ou nenhuma relatada'],
+  ['sinais','6 · Sinais observados','Caspa, oleosidade, coceira, vermelhidão, dor. Ex.: caspa seca + coceira'],
+  ['alerta','7 · Sinal fora do escopo / alerta','Algo para encaminhar a médico? Ex.: ferida que não cicatriza'],
+  ['objetivo','8 · Objetivo do cliente','Ex.: preencher entradas, acompanhar cobertura da área'],
+  ['plano','9 · Plano combinado e consentimentos','Pacote, retorno, cuidados em casa, consentimentos e assinatura'],
 ];
-function vAnamnese(el){
-  const k=caseById(view.id);if(!k)return go('casos');
-  const step=Math.min(view.step||0,ANAMNESE.length-1);
-  const [field,label,hint]=ANAMNESE[step];
+function anamnesePendencias(k){
   const a=k.anamnese||{};
-  el.innerHTML=`<button class="back" onclick="go('caso',{id:'${k.id}'})">‹ ${esc(k.title)}</button>
-    <h2>Anamnese assistida</h2>
+  return ANAMNESE.filter(([f])=>!String(a[f]||'').trim()).map(([,l])=>l);
+}
+function anamneseStatus(k){
+  if(!k.anamnese||!Object.values(k.anamnese).some(v=>String(v||'').trim()))return 'Não iniciada';
+  const p=anamnesePendencias(k).length;
+  return p?`Incompleta · ${p} pendência(s)`:'Completa';
+}
+function vAnamneseFicha(el){
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  const c=clientById(k.clientId),a=k.anamnese||{},pend=anamnesePendencias(k);
+  el.innerHTML=`<button class="back noprint" onclick="goBack('casos')">‹ Voltar</button>
+    <h2>Ficha de anamnese</h2>
+    <div class="card"><div class="row">${avatarHtml(c)}<div class="grow">
+      <div class="big">${esc(c?c.name:'Sem cliente vinculado')}</div>
+      <div class="mut">${esc(k.title)}${c&&c.whatsapp?' · '+esc(c.whatsapp):''}</div>
+      <span class="chip">${anamneseStatus(k)}</span>
+      <span class="chip">${c&&c.consentCare?'✓ Acompanhamento consentido':'Acompanhamento não registrado'}</span>
+      <span class="chip">${c&&c.consentImage?'✓ Imagem consentida':'Imagem não registrada'}</span>
+    </div></div></div>
+    ${allergyBanner(c,k)}
+    <div class="card">
+      ${ANAMNESE.map(([f,label])=>`<div class="field"><div class="fl">${label}</div>
+        <div class="fv">${a[f]?esc(a[f]):'<span class="mut">Não preenchido ainda.</span>'}</div></div>`).join('')}
+    </div>
+    ${pend.length?`<div class="notice noprint"><b>Pendências para completar (${pend.length})</b>
+      <div class="mut">${pend.map(esc).join('<br>')}</div></div>`
+      :'<div class="notice noprint"><b>Ficha completa</b><div class="mut">Nenhuma pendência nos campos principais.</div></div>'}
+    <div class="btncol noprint">
+      <button onclick="go('anamnese',{id:'${k.id}',step:0})">Preencher / editar na avaliação guiada</button>
+      <button class="sec" onclick="window.print()">Imprimir / salvar em PDF</button>
+      <button class="sec" onclick="go('caso',{id:'${k.id}'})">Abrir ficha do caso</button>
+    </div>
+    <div class="mut noprint" style="margin-top:12px">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento. Sinal fora do escopo: encaminhar a um profissional de saúde e registrar na ficha.</div>`;
+}
+function vAnamnese(el){
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  const c=clientById(k.clientId);
+  const step=Math.min(view.step||0,ANAMNESE.length-1);
+  const [field,label,hint]=ANAMNESE[step],a=k.anamnese||{};
+  el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ ${esc(k.title)}</button>
+    <h2>Avaliação guiada</h2>
+    <div class="mut">${esc(c?c.name:'')} · ${esc(k.title)} · ${anamneseStatus(k)}</div>
+    ${allergyBanner(c,k)}
     <div class="stepbar">${ANAMNESE.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>
     <div class="mut">Etapa ${step+1} de ${ANAMNESE.length}</div>
     <form data-draft="anamnese-${k.id}" data-draft-label="Anamnese de ${esc(k.title)}" class="formpad"
       onsubmit="return anamneseNext(event,'${k.id}',${step})">
-      <label style="font-size:16px;color:var(--txt)">${label}</label>
-      <textarea name="${field}" placeholder="${esc(hint)}" style="min-height:130px">${esc(a[field]||'')}</textarea>
+      <label style="font-size:17px;color:var(--txt);font-weight:700">${label}</label>
+      <textarea name="${field}" placeholder="${esc(hint)}" style="min-height:150px">${esc(a[field]||'')}</textarea>
       <div class="btnrow">
         <button type="button" class="sec" ${step===0?'disabled':''} onclick="anamneseGo('${k.id}',${step},${step-1})">‹ Anterior</button>
-        <button type="button" class="sec" onclick="anamneseSave('${k.id}',${step},true)">Salvar parcial</button>
+        <button type="button" class="sec" onclick="anamneseSave('${k.id}',${step})">Salvar parcial</button>
       </div>
       <div class="btnrow">
         <button type="button" class="sec" onclick="anamneseGo('${k.id}',${step},${step+1})">Pular por enquanto</button>
         <button>${step===ANAMNESE.length-1?'Salvar ficha':'Salvar e continuar ›'}</button>
       </div>
-      <p class="mut">Continuar salva este passo. Pular deixa pendência visível para retomar depois.</p>
-    </form>`;
-  const ta=el.querySelector('textarea');if(ta)setTimeout(()=>ta.focus(),150);
+      <p class="mut">Continuar salva este passo. Pular deixa pendência visível para retomar depois. Rascunho salva sozinho.</p>
+    </form>
+    <button class="sec" onclick="go('anamneseFicha',{id:'${k.id}'})">Ver ficha completa</button>`;
 }
 function anamneseCollect(caseId,step){
   const k=caseById(caseId),form=document.querySelector('form[data-draft]');
-  const field=ANAMNESE[step][0];
-  k.anamnese=k.anamnese||{};
+  const field=ANAMNESE[step][0];k.anamnese=k.anamnese||{};
   if(form&&form.elements[field])k.anamnese[field]=form.elements[field].value.trim();
   if(k.anamnese.queixa)k.complaint=k.anamnese.queixa;
-  k.alert=k.anamnese.alerta||'';
-  save();
+  k.alert=k.anamnese.alerta||'';save();
 }
-function anamneseSave(caseId,step,stay){
-  anamneseCollect(caseId,step);toast('Parcial salvo 👏');
-  if(!stay)go('caso',{id:caseId});
-}
+function anamneseSave(caseId,step){anamneseCollect(caseId,step);toast('Parcial salvo 👏')}
 function anamneseGo(caseId,step,next){
   anamneseCollect(caseId,step);
-  if(next<0||next>=ANAMNESE.length)return go('caso',{id:caseId});
+  if(next<0)return;
+  if(next>=ANAMNESE.length)return go('anamneseFicha',{id:caseId});
   go('anamnese',{id:caseId,step:next});
 }
 function anamneseNext(e,caseId,step){
   e.preventDefault();anamneseCollect(caseId,step);
-  if(step>=ANAMNESE.length-1){clearDraft('anamnese-'+caseId);toast('Ficha de anamnese salva 👏');go('caso',{id:caseId});}
+  if(step>=ANAMNESE.length-1){clearDraft('anamnese-'+caseId);toast('Ficha de anamnese salva 👏');go('anamneseFicha',{id:caseId})}
   else go('anamnese',{id:caseId,step:step+1});
   return false;
 }
+/* ===== Mensagem de retorno com banner ===== */
+let bannerState={};
+function retornoTexto(k,c,data){
+  const nome=c?c.name.split(' ')[0]:'cliente';
+  const done=doneSessions(k),total=k.totalSessions||26;
+  const dia=data?new Date(data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'}):'';
+  return `Olá, ${nome}! Aqui é o Douglas, da Bio Genesis.\nPassando para lembrar do seu retorno do acompanhamento capilar.\nVocê já fez ${done} de ${total} sessões do seu pacote.\nQue tal a gente marcar para ${dia}, ${fmtDate(data)}? Me confirma um horário que fique bom para você.\nObrigado!`;
+}
+function vMensagem(el){
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  const c=clientById(k.clientId);
+  const data=view.data||(k.nextReturn&&k.nextReturn>=today()?k.nextReturn:addDays(today(),7));
+  const texto=view.texto||retornoTexto(k,c,data);
+  el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ Voltar</button>
+    <h2>Mensagem de retorno</h2>
+    <div class="card"><div class="row">${avatarHtml(c)}<div class="grow">
+      <div class="big">${esc(c?c.name:'Sem cliente')}</div>
+      <div class="mut">${esc(k.title)} · ${doneSessions(k)}/${k.totalSessions||26} sessões · retorno ${fmtDate(k.nextReturn)}</div>
+      <div class="mut">${c&&c.whatsapp?esc(c.whatsapp):'Sem WhatsApp cadastrado — copie e cole onde preferir.'}</div>
+    </div></div></div>
+    <label>Data sugerida do retorno</label>
+    <input type="date" value="${data}" onchange="go('mensagem',{id:'${k.id}',data:this.value})">
+    <h3>Banner Bio Genesis</h3>
+    <div class="mut" style="margin-bottom:8px">Envie como imagem com legenda no WhatsApp: a logo vai como banner e a mensagem abaixo vira a legenda.</div>
+    <div id="bannerBox"><div class="card mut">Gerando banner premium…</div></div>
+    <div class="btncol">
+      <button onclick="compartilharBanner('${k.id}')">Compartilhar banner + legenda</button>
+      <div class="btnrow">
+        <button class="sec" onclick="baixarBanner()">Baixar banner</button>
+        <button class="sec" onclick="copiarTexto(document.getElementById('legenda').value,'Legenda copiada')">Copiar legenda</button>
+      </div>
+    </div>
+    <label>Legenda / mensagem pronta — edite antes de enviar</label>
+    <textarea id="legenda" style="min-height:150px">${esc(texto)}</textarea>
+    <h3>Ou envie só o texto, sem banner</h3>
+    <div class="btnrow">
+      <button class="sec" onclick="copiarTexto(document.getElementById('legenda').value,'Copiado — cole no WhatsApp Business')">Copiar mensagem</button>
+      ${c&&c.whatsapp?`<a id="waLink" href="#" target="_blank" rel="noopener"><button class="sec" style="width:100%" onclick="abrirWhats('${c.whatsapp.replace(/\D/g,'')}')">Abrir no WhatsApp</button></a>`:'<span></span>'}
+    </div>
+    <div class="mut" style="margin-top:12px">Nada é enviado automaticamente. Confira o banner e a legenda e envie você mesmo pelo WhatsApp Business.</div>`;
+  gerarBanner(k,c,data);
+}
+function abrirWhats(num){
+  const t=document.getElementById('legenda').value;
+  document.getElementById('waLink').href='https://wa.me/55'+num+'?text='+encodeURIComponent(t);
+}
+async function copiarTexto(t,msg){
+  try{await navigator.clipboard.writeText(t);toast(msg)}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+    ta.select();document.execCommand('copy');ta.remove();toast(msg)}
+}
+function gerarBanner(k,c,data){
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
+  const x=cv.getContext('2d');
+  x.fillStyle='#0a0a0a';x.fillRect(0,0,1080,1350);
+  const g=x.createRadialGradient(880,120,40,880,120,700);
+  g.addColorStop(0,'rgba(212,175,55,.35)');g.addColorStop(1,'rgba(212,175,55,0)');
+  x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.strokeStyle='#d4af37';x.lineWidth=6;x.strokeRect(36,36,1008,1278);
+  x.strokeStyle='rgba(212,175,55,.45)';x.lineWidth=2;x.strokeRect(58,58,964,1234);
+  const nome=(c?c.name.split(' ')[0]:'CLIENTE').toUpperCase();
+  const done=doneSessions(k),total=k.totalSessions||26;
+  const dia=data?new Date(data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'}):'';
+  const desenhar=()=>{
+    x.textAlign='center';x.fillStyle='#d4af37';
+    x.font='600 34px Georgia';x.fillText('B I O   G E N E S I S',540,560);
+    x.font='24px Georgia';x.fillStyle='#a89f8d';x.fillText('TERAPIA CAPILAR · RECIFE',540,602);
+    x.fillStyle='#f5f0e6';x.font='bold 74px Georgia';x.fillText('OLÁ, '+nome+'!',540,730);
+    x.font='40px Georgia';x.fillStyle='#f0d47a';x.fillText('Seu retorno está chegando',540,792);
+    x.fillStyle='#1d1a0d';x.strokeStyle='#d4af37';x.lineWidth=3;
+    const label=data?dia+', '+fmtDate(data):'Vamos marcar seu retorno?';
+    x.beginPath();x.roundRect(190,845,700,86,43);x.fill();x.stroke();
+    x.fillStyle='#f5f0e6';x.font='bold 38px Georgia';x.fillText(label,540,900);
+    x.font='34px Georgia';x.fillStyle='#a89f8d';
+    x.fillText(done+' de '+total+' sessões do seu pacote',540,1010);
+    x.fillStyle='#262626';x.beginPath();x.roundRect(240,1045,600,18,9);x.fill();
+    x.fillStyle='#d4af37';x.beginPath();x.roundRect(240,1045,600*Math.min(1,total?done/total:0),18,9);x.fill();
+    x.font='30px Georgia';x.fillStyle='#a89f8d';x.fillText('Douglas Santos · Bio Genesis',540,1210);
+    cv.toBlob(b=>{bannerState={blob:b,url:URL.createObjectURL(b)};
+      const box=document.getElementById('bannerBox');
+      if(box)box.innerHTML=`<img class="bannerprev" src="${bannerState.url}" alt="Banner Bio Genesis">`;
+    },'image/png');
+  };
+  const img=new Image();
+  img.onload=()=>{x.save();x.beginPath();x.roundRect(390,130,300,300,36);x.clip();
+    x.drawImage(img,390,130,300,300);x.restore();desenhar()};
+  img.onerror=desenhar;img.src='icons/icon-512.png';
+}
+function baixarBanner(){
+  if(!bannerState.blob)return toast('Banner ainda gerando…');
+  const a=document.createElement('a');a.href=bannerState.url;a.download='banner-bio-genesis.png';a.click();
+  toast('Banner baixado');
+}
+async function compartilharBanner(caseId){
+  const legenda=document.getElementById('legenda').value;
+  if(!bannerState.blob)return toast('Banner ainda gerando…');
+  const file=new File([bannerState.blob],'banner-bio-genesis.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],text:legenda,title:'Bio Genesis'});return}catch(e){if(e.name==='AbortError')return}
+  }
+  baixarBanner();await copiarTexto(legenda,'Banner baixado e legenda copiada — anexa no WhatsApp');
+}
+/* ===== Modo atendimento na cadeira ===== */
+let cadeiraTimer={sec:0,running:false,int:null};
+function vCadeira(el){
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  const c=clientById(k.clientId);
+  const proto=db.protocols[0];
+  const steps=proto?(proto.steps||'').split('\n').map(s=>s.trim()).filter(Boolean):[];
+  const zonas=['topo','entradas','frontal','coroa','barba','laterais','outra'];
+  const zona=view.zona||'topo';
+  const anterior=photosOf(k.id).filter(p=>p.zone===zona&&p.data).slice(-1)[0];
+  el.innerHTML=`<button class="back" onclick="pararTimer();goBack('casos')">‹ Voltar</button>
+    <h2>Atendimento na cadeira</h2>
+    <div class="mut">${esc(c?c.name:'')} · ${esc(k.title)} · sessão ${doneSessions(k)+1} de ${k.totalSessions||26}</div>
+    ${allergyBanner(c,k)}
+    ${k.alert?`<div class="alertbox">⚠ <b>Sinal fora do escopo:</b> ${esc(k.alert)}</div>`:''}
+    <div class="card"><div class="timer" id="timer">${fmtTimer(cadeiraTimer.sec)}</div>
+      <div class="btnrow">
+        <button class="sec" onclick="toggleTimer()">${cadeiraTimer.running?'Pausar':'Iniciar'}</button>
+        <button class="sec" onclick="zerarTimer()">Zerar</button>
+      </div><div class="mut" style="text-align:center;margin-top:6px">O tempo fica salvo na sessão ao finalizar.</div></div>
+    <form data-draft="cadeira-${k.id}" data-draft-label="Atendimento de ${esc(k.title)}" class="formpad"
+      onsubmit="return finalizarCadeira(event,'${k.id}')">
+      <label>Protocolo aplicado</label><select name="protocol">
+        ${db.protocols.map(p=>`<option>${esc(p.name)}</option>`).join('')||'<option value="">Sem protocolo cadastrado</option>'}</select>
+      <h3>Checklist do protocolo</h3>
+      ${steps.length?steps.map((s,i)=>`<label class="check"><input type="checkbox" name="step${i}" value="${esc(s)}"> ${i+1}. ${esc(s)}</label>`).join('')
+        :'<div class="mut">Cadastra um protocolo para o checklist aparecer aqui.</div>'}
+      <label>Parâmetros rápidos</label><textarea name="parameters"></textarea>
+      <label>Ativos e quantidades</label><textarea name="actives"></textarea>
+      <label>Reação / intercorrência</label><textarea name="result"></textarea>
+      <label>Orientação para casa</label><textarea name="guidance">${esc(proto?proto.notes||'':'')}</textarea>
+      <label>Próximo retorno</label><input name="nextReturn" type="date" value="${addDays(today(),7)}">
+      <h3>Foto guiada por zona</h3>
+      <div>${zonas.map(z=>`<span class="chip ${zona===z?'on':''}" onclick="go('cadeira',{id:'${k.id}',zona:'${z}'})">${z}</span>`).join('')}</div>
+      ${anterior?`<div class="notice" style="margin-top:10px"><b>Foto anterior · ${esc(zona)} · ${fmtDate(anterior.date)}</b>
+        <img src="${anterior.data}" style="width:100%;border-radius:12px;margin-top:8px" alt="">
+        <div class="mut">Repita o mesmo ângulo, distância, luz e enquadramento.</div></div>`
+        :'<div class="mut" style="margin-top:10px">Primeira foto desta zona: ela vira a referência das próximas.</div>'}
+      <label>Etapa da foto</label><select name="stage">
+        ${['antes','avaliação','evolução','depois'].map(s=>`<option ${s===(photosOf(k.id).length?'evolução':'antes')?'selected':''}>${s}</option>`).join('')}</select>
+      <label>Tirar ou escolher foto</label><input name="photoFile" type="file" accept="image/*">
+      <label>Observação de ângulo</label><input name="angle" placeholder="Ex.: mesma luz, de cima">
+      <div class="btncol"><button>Finalizar sessão</button>
+      <button type="button" class="sec" onclick="pararTimer();go('caso',{id:'${k.id}'})">Sair sem finalizar</button></div>
+    </form>`;
+}
+function fmtTimer(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;
+  return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')}
+function toggleTimer(){
+  if(cadeiraTimer.running){pararTimer()}
+  else{cadeiraTimer.running=true;
+    cadeiraTimer.int=setInterval(()=>{cadeiraTimer.sec++;
+      const t=document.getElementById('timer');if(t)t.textContent=fmtTimer(cadeiraTimer.sec)},1000)}
+  render();
+}
+function pararTimer(){cadeiraTimer.running=false;if(cadeiraTimer.int)clearInterval(cadeiraTimer.int)}
+function zerarTimer(){pararTimer();cadeiraTimer.sec=0;render()}
+async function finalizarCadeira(e,caseId){
+  e.preventDefault();const f=new FormData(e.target),k=caseById(caseId);
+  const feitos=[...e.target.querySelectorAll('input[type=checkbox]:checked')].map(x=>'✓ '+x.value);
+  const sessao={id:uid(),caseId,date:today(),protocol:f.get('protocol'),
+    notes:feitos.join('\n'),parameters:f.get('parameters').trim(),actives:f.get('actives').trim(),
+    result:f.get('result').trim(),guidance:f.get('guidance').trim(),durationSeconds:cadeiraTimer.sec};
+  db.sessions.push(sessao);
+  if(f.get('nextReturn'))k.nextReturn=f.get('nextReturn');
+  const file=f.get('photoFile');
+  if(file&&file.size){
+    db.photos.push({id:uid(),caseId,sessionId:sessao.id,data:await fileToData(file,1200),
+      zone:view.zona||'topo',stage:f.get('stage'),date:today(),angle:f.get('angle').trim()});
+  }
+  pararTimer();cadeiraTimer.sec=0;sessaoIdx=null;
+  save();clearDraft('cadeira-'+caseId);toast('Sessão finalizada 👏');go('caso',{id:caseId});return false;
+}
 /* ===== Protocolos ===== */
 function vProtocolos(el){
-  el.innerHTML=`<h2>Protocolos</h2>
+  el.innerHTML=`<h2>Protocolos</h2><div class="mut" style="margin-bottom:12px">Biblioteca de modelos editáveis e versionados</div>
     ${db.protocols.map(p=>`<div class="card tap" onclick="go('protocolo',{id:'${p.id}'})">
-      <div class="big">${esc(p.name)}</div><div class="mut">${esc((p.steps||'').split('\n')[0]||'')}</div></div>`).join('')
-      ||'<div class="card mut">Nenhum protocolo ainda. Cria o primeiro abaixo.</div>'}
-    <button onclick="go('protocolo',{})">+ Novo protocolo</button>`;
+      <div class="big">${esc(p.name)}</div>
+      <span class="chip">v${p.version||1}</span>
+      <span class="chip">${(p.steps||'').split('\n').filter(Boolean).length} etapas</span>
+      <div class="mut">${esc((p.steps||'').split('\n').filter(Boolean).join(' → '))}</div></div>`).join('')
+      ||'<div class="card mut">Nenhum protocolo ainda.</div>'}
+    <button onclick="go('protocolo',{})">+ Novo protocolo</button>
+    <div class="notice" style="margin-top:14px">Escopo Bio Genesis: registro de avaliação e cuidado capilar, sem diagnóstico nem prescrição.</div>`;
 }
 function vProtocolo(el){
   const p=db.protocols.find(x=>x.id===view.id)||{};
-  el.innerHTML=`<button class="back" onclick="go('protocolos')">‹ Protocolos</button>
+  el.innerHTML=`<button class="back" onclick="goBack('protocolos')">‹ Protocolos</button>
     <h2>${p.id?'Editar protocolo':'Novo protocolo'}</h2>
     <form data-draft="protocolo-${p.id||'novo'}" data-draft-label="Protocolo" class="formpad"
       onsubmit="return saveProtocol(event,'${p.id||''}')">
       <label>Nome</label><input name="name" required value="${esc(p.name||'')}" placeholder="Ex.: Protocolo caspa + oleosidade">
       <label>Etapas (uma por linha)</label><textarea name="steps" style="min-height:150px"
         placeholder="1. Lavagem&#10;2. Secagem&#10;3. Alta frequência&#10;4. Ativos&#10;5. Vapor de ozônio">${esc(p.steps||'')}</textarea>
-      <label>Observações</label><textarea name="notes">${esc(p.notes||'')}</textarea>
-      <button>Salvar protocolo</button></form>
-    ${p.id?`<details style="margin-top:14px"><summary class="mut">Opções avançadas</summary><button class="danger" style="margin-top:10px" onclick="deleteProtocol('${p.id}')">Excluir protocolo</button></details>`:''}`;
+      <label>Aparelhos e parâmetros / ativos / biossegurança</label><textarea name="notes">${esc(p.notes||'')}</textarea>
+      <button>${p.id?'Salvar nova versão':'Criar protocolo'}</button></form>
+    ${p.id?`<details class="advanced"><summary>Opções avançadas</summary>
+      <button class="danger" style="margin-top:10px" onclick="deleteProtocol('${p.id}')">Excluir protocolo</button></details>`:''}`;
 }
 function saveProtocol(e,id){
   e.preventDefault();const f=new FormData(e.target);
-  let p=id?db.protocols.find(x=>x.id===id):{id:uid()};
+  let p=id?db.protocols.find(x=>x.id===id):{id:uid(),version:1};
   Object.assign(p,{name:f.get('name').trim(),steps:f.get('steps').trim(),notes:f.get('notes').trim()});
-  if(!id)db.protocols.push(p);
-  save();clearDraft('protocolo-'+(id||'novo'));toast('Protocolo salvo 👏');go('protocolos');
-  return false;
+  if(id)p.version=(p.version||1)+1;else db.protocols.push(p);
+  save();clearDraft('protocolo-'+(id||'novo'));toast('Protocolo salvo 👏');goTab('protocolos');return false;
 }
 function deleteProtocol(id){
   if(prompt('Para excluir, digite EXCLUIR')!=='EXCLUIR')return;
-  db.protocols=db.protocols.filter(p=>p.id!==id);save();go('protocolos');
+  db.protocols=db.protocols.filter(p=>p.id!==id);save();goTab('protocolos');
 }
 /* ===== Mais: instalar, backup ===== */
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(view.tab==='mais')render()});
 function vMais(el){
   const standalone=window.matchMedia('(display-mode: standalone)').matches;
-  el.innerHTML=`<h2>Mais</h2>
+  el.innerHTML=`<h2>Mais</h2><div class="mut" style="margin-bottom:12px">Backup, restauração e regras do app</div>
     <div class="card"><b>Instalar o app</b>
       <div class="mut">${standalone?'Já está aberto como app instalado 👏'
         :'Toca no botão abaixo ou, no Chrome, nos três pontinhos → Instalar app / Adicionar à tela inicial.'}</div>
-      ${installPrompt&&!standalone?'<button style="margin-top:10px" onclick="installApp()">Instalar na tela inicial</button>':''}
-    </div>
-    <div class="card"><b>Backup dos dados</b>
-      <div class="mut">Os dados ficam salvos neste aparelho. Exporta o backup de vez em quando e guarda o arquivo.</div>
+      ${installPrompt&&!standalone?'<button style="margin-top:10px" onclick="installApp()">Instalar na tela inicial</button>':''}</div>
+    <div class="card"><b>Backup completo</b>
+      <div class="mut">Os dados ficam salvos neste aparelho. Exporta o backup de vez em quando e guarda o arquivo fora do celular.</div>
       <div class="btnrow">
         <button onclick="exportBackup()">Exportar backup</button>
         <button class="sec" onclick="document.getElementById('importFile').click()">Importar backup</button>
       </div>
-      <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importBackup(this)">
-    </div>
+      <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importBackup(this)"></div>
+    <div class="card"><b>Como documentar bem</b><div class="mut">
+      Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
+      marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
+    <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
     <div class="card mut">App Bio Genesis · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
-async function installApp(){
-  if(!installPrompt)return;
-  installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render();
-}
+async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 function exportBackup(){
   const blob=new Blob([JSON.stringify({app:'bio-genesis',version:1,exportedAt:new Date().toISOString(),db},null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='backup-bio-genesis-'+today()+'.json';
-  a.click();URL.revokeObjectURL(a.href);toast('Backup exportado 👏');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='backup-bio-genesis-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exportado 👏');
 }
 function importBackup(input){
   const file=input.files[0];if(!file)return;
   file.text().then(txt=>{
-    try{
-      const data=JSON.parse(txt),incoming=data.db||data;
+    try{const data=JSON.parse(txt),incoming=data.db||data;
       if(!incoming||!Array.isArray(incoming.clients))throw new Error('formato');
       if(!confirm('Importar substitui os dados atuais deste aparelho. Continuar?'))return;
-      db={clients:[],cases:[],sessions:[],photos:[],protocols:[],...incoming};
-      save();toast('Backup importado 👏');go('painel');
+      db=normalize(incoming);save();toast('Backup importado 👏');goTab('painel');
     }catch(e){toast('Arquivo de backup inválido')}
   });
 }
