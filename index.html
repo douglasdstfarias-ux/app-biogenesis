@@ -132,7 +132,7 @@ function goBack(fallback){const prev=navStack.pop();view=prev||{tab:fallback||'p
 function renderNav(){
   document.getElementById('nav').innerHTML=TABS.map(([id,icon,label])=>{
     const on=view.tab===id||(id==='clientes'&&['cliente','novoCliente','editarCliente'].includes(view.tab))
-      ||(id==='casos'&&['caso','novoCaso','anamnese','anamneseFicha','novaSessao','novaFoto','mensagem','cadeira'].includes(view.tab))
+      ||(id==='casos'&&['caso','novoCaso','editarCaso','anamnese','anamneseFicha','novaSessao','novaFoto','mensagem','cadeira'].includes(view.tab))
       ||(id==='protocolos'&&view.tab==='protocolo');
     return `<button class="${on?'on':''}" onclick="goTab('${id}')"><span>${icon}</span>${label}</button>`}).join('');
 }
@@ -141,12 +141,12 @@ function render(){
   const el=document.getElementById('app');
   ({painel:vPainel,clientes:vClientes,cliente:vCliente,casos:vCasos,caso:vCaso,
     protocolos:vProtocolos,mais:vMais,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
-    novoCaso:vNovoCaso,anamnese:vAnamnese,anamneseFicha:vAnamneseFicha,novaSessao:vNovaSessao,
+    novoCaso:vNovoCaso,editarCaso:vEditarCaso,anamnese:vAnamnese,anamneseFicha:vAnamneseFicha,novaSessao:vNovaSessao,
     novaFoto:vNovaFoto,protocolo:vProtocolo,mensagem:vMensagem,cadeira:vCadeira}[view.tab]||vPainel)(el);
   bindDrafts(el);bindFocusScroll(el);lockExisting(el);
 }
 function lockExisting(el){
-  if(!['editarCliente','protocolo'].includes(view.tab))return;
+  if(!['editarCliente','editarCaso','protocolo'].includes(view.tab))return;
   if(view.tab==='protocolo'&&!view.id)return;
   el.querySelectorAll('form').forEach(form=>{
     form.querySelectorAll('input,textarea,select').forEach(f=>{
@@ -371,6 +371,31 @@ function saveCase(e){
     nextReturn:addDays(today(),7),createdAt:today(),anamnese:null,alert:''};
   db.cases.push(k);save();clearDraft('novo-caso');toast('Caso criado 👏');go('caso',{id:k.id});return false;
 }
+function vEditarCaso(el){
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  const val=n=>(Number(n)||0).toFixed(2).replace('.',',');
+  el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ ${esc(k.title)}</button><h2>Editar caso/pacote</h2>
+  <form data-draft="editar-caso-${k.id}" data-draft-label="Editar caso ${esc(k.title)}" class="formpad" onsubmit="return saveCaseEdit(event,'${k.id}')">
+    <label>Título do caso</label><input name="title" required disabled value="${esc(k.title||'')}">
+    <label>Queixa principal</label><textarea name="complaint" disabled>${esc(k.complaint||'')}</textarea>
+    <label>Etiquetas (separadas por vírgula)</label><input name="tags" disabled value="${esc((k.tags||[]).join(', '))}">
+    <label>Pacote (sessões no acompanhamento de 6 meses)</label><input name="totalSessions" type="number" min="1" disabled value="${k.totalSessions||26}">
+    <label>Valor do pacote (R$)</label><input name="packageValue" inputmode="decimal" disabled value="${val(k.packageValue)}">
+    <label>Valor já pago (R$)</label><input name="paidValue" inputmode="decimal" disabled value="${val(k.paidValue)}">
+    <label>Próximo retorno</label><input name="nextReturn" type="date" disabled value="${esc(k.nextReturn||'')}">
+    <p class="mut">Informações bloqueadas contra alteração sem querer. Toca em Editar informações para liberar.</p>
+    <button>Salvar caso/pacote</button></form>`;
+}
+function saveCaseEdit(e,id){
+  e.preventDefault();const k=caseById(id);if(!k)return false;
+  const f=new FormData(e.target);
+  Object.assign(k,{title:f.get('title').trim(),complaint:f.get('complaint').trim(),
+    tags:f.get('tags').split(',').map(t=>t.trim()).filter(Boolean),
+    totalSessions:parseInt(f.get('totalSessions'))||26,
+    packageValue:money(f.get('packageValue')),paidValue:money(f.get('paidValue')),
+    nextReturn:f.get('nextReturn')||k.nextReturn});
+  save();clearDraft('editar-caso-'+id);toast('Caso/pacote salvo 👏');go('caso',{id});return false;
+}
 /* ===== Ficha do caso ===== */
 let fotoFiltro={zona:'todas',etapa:'todas'},sessaoIdx=null,editFotos=false;
 function updatePhoto(id,field,value){const ph=db.photos.find(x=>x.id===id);if(ph){ph[field]=value;save();render()}}
@@ -420,7 +445,8 @@ function vCaso(el){
         <div><span class="mut">Valor pago</span><b>${fmtMoney(k.paidValue)}</b></div>
         <div><span class="mut">Saldo</span><b>${fmtMoney(saldo)}</b></div>
         <div><span class="mut">Situação</span><b>${saldo<=0?'Quitado':(k.paidValue>0?'Parcial':'Em aberto')}</b></div>
-      </div></div>
+      </div>
+      <button class="sec" style="margin-top:12px" onclick="go('editarCaso',{id:'${k.id}'})">✏️ Editar caso/pacote</button></div>
     <h3>Linha do tempo · ${sessoes.length} sessões</h3>
     ${sAtual?`<div class="card"><b>Sessão ${sessaoIdx+1} · ${fmtDate(sAtual.date)}</b>
       <div class="mut">${esc(sAtual.protocol||'Sessão')}${sAtual.durationSeconds?' · '+fmtDur(sAtual.durationSeconds):''}</div>
