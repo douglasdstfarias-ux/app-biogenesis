@@ -558,7 +558,7 @@ function vAnamnese(el){
   const k=caseById(view.id);if(!k)return goTab('casos');
   const c=clientById(k.clientId);
   const step=Math.min(view.step||0,ANAMNESE.length-1);
-  const [field,label,hint]=ANAMNESE[step],a=k.anamnese||{},locked=!!String(a[field]||'').trim()&&!view.editAnamnese;
+  const [field,label,hint]=ANAMNESE[step],a=k.anamnese||{},locked=!view.editAnamnese;
   el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ ${esc(k.title)}</button>
     <h2>Avaliação guiada</h2>
     <div class="mut">${esc(c?c.name:'')} · ${esc(k.title)} · ${anamneseStatus(k)}</div>
@@ -570,14 +570,17 @@ function vAnamnese(el){
       <label style="font-size:17px;color:var(--txt);font-weight:700">${label}</label>
       <textarea name="${field}" placeholder="${esc(hint)}" style="min-height:150px" ${locked?'readonly':''}>${esc(a[field]||'')}</textarea>
       ${locked?`<button type="button" onclick="view.editAnamnese=true;render()">✏️ Editar</button>`:``}
-      <div class="btnrow">
+      ${locked?`<div class="btnrow">
+        <button type="button" class="sec" ${step===0?'disabled':''} onclick="anamneseGo('${k.id}',${step},${step-1})">‹ Anterior</button>
+        <button type="button" class="sec" ${step>=ANAMNESE.length-1?'disabled':''} onclick="anamneseGo('${k.id}',${step},${step+1})">Próximo ›</button>
+      </div>`:`<div class="btnrow">
         <button type="button" class="sec" ${step===0?'disabled':''} onclick="anamneseGo('${k.id}',${step},${step-1})">‹ Anterior</button>
         <button type="button" class="sec" onclick="anamneseSave('${k.id}',${step})">Salvar parcial</button>
       </div>
       <div class="btnrow">
         <button type="button" class="sec" onclick="anamneseGo('${k.id}',${step},${step+1})">Pular por enquanto</button>
         <button>${step===ANAMNESE.length-1?'Salvar ficha':'Salvar e continuar ›'}</button>
-      </div>
+      </div>`}
       <p class="mut">Continuar salva este passo. Pular deixa pendência visível para retomar depois. Rascunho salva sozinho.</p>
     </form>
     <button class="sec" onclick="go('anamneseFicha',{id:'${k.id}'})">Ver ficha completa</button>`;
