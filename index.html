@@ -238,7 +238,7 @@ function fileToData(file,max=900){
 /* ===== Clientes ===== */
 let buscaCliente='',filtroTag='';
 function allTags(){const s=new Set();db.clients.forEach(c=>(c.tags||[]).forEach(t=>s.add(t)));
-  db.cases.forEach(k=>(k.tags||[]).forEach(t=>s.add(t)));return[...s].sort()}
+  db.cases.forEach(k=>(k.tags||[]).forEach(t=>s.add(t)));const fora=['vip','autorizou imagem','pacote 6 meses'];return[...s].filter(t=>!fora.includes(t.toLowerCase())).sort()}
 function vClientes(el){
   let list=db.clients.filter(c=>c.name.toLowerCase().includes(buscaCliente.toLowerCase()));
   if(filtroTag)list=list.filter(c=>(c.tags||[]).includes(filtroTag)||casesOf(c.id).some(k=>(k.tags||[]).includes(filtroTag)));
