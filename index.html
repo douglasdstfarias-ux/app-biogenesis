@@ -140,7 +140,7 @@ function render(){
   renderNav();
   const el=document.getElementById('app');
   ({painel:vPainel,clientes:vClientes,cliente:vCliente,casos:vCasos,caso:vCaso,
-    protocolos:vProtocolos,mais:vMais,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
+    protocolos:vProtocolos,mais:vMais,fotos:vFotos,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
     novoCaso:vNovoCaso,editarCaso:vEditarCaso,anamnese:vAnamnese,anamneseFicha:vAnamneseFicha,novaSessao:vNovaSessao,
     novaFoto:vNovaFoto,protocolo:vProtocolo,mensagem:vMensagem,cadeira:vCadeira}[view.tab]||vPainel)(el);
   bindDrafts(el);bindFocusScroll(el);lockExisting(el);
@@ -235,8 +235,8 @@ function vPainel(el){
     <div class="grid2">
       <button class="stat" onclick="goTab('clientes')"><b>${db.clients.length}</b>Clientes</button>
       <button class="stat" onclick="goTab('casos')"><b>${ativos.length}</b>Casos ativos</button>
-      <div class="stat"><b>${db.cases.filter(k=>k.status!=='ativo').length}</b>Casos finalizados</div>
-      <div class="stat tap" onclick="goTab('casos')"><b>${db.photos.length}</b>Fotos ›</div>
+      <button class="stat" onclick="go('casos',{filter:'finalizados'})"><b>${db.cases.filter(k=>k.status!=='ativo').length}</b>Casos finalizados</button>
+      <button class="stat" onclick="go('fotos')"><b>${db.photos.length}</b>Fotos</button>
     </div>
     <h3>Retornos e pendências</h3>
     ${atencao.length?atencao.map(k=>caseCard(k,avisos.get(k.id))).join('')
@@ -342,9 +342,14 @@ function deleteClient(id){
 }
 /* ===== Casos ===== */
 function vCasos(el){
-  el.innerHTML=`<h2>Casos</h2>
-    ${db.cases.map(k=>caseCard(k)).join('')||'<div class="card mut">Nenhum caso ainda.</div>'}
+  const lista=view.filter==='finalizados'?db.cases.filter(k=>k.status!=='ativo'):db.cases;
+  el.innerHTML=`<button class="back" onclick="goBack('painel')">‹ Voltar</button><h2>${view.filter==='finalizados'?'Casos finalizados':'Casos'}</h2>
+    ${lista.map(k=>caseCard(k)).join('')||'<div class="card mut">Nenhum caso aqui ainda.</div>'}
     <button onclick="go('novoCaso')">+ Novo caso</button>`;
+}
+function vFotos(el){
+  el.innerHTML=`<button class="back" onclick="goBack('painel')">‹ Voltar</button><h2>Fotos de evolução</h2>
+    <div class="photos">${db.photos.filter(p=>p.data).map(p=>{const k=caseById(p.caseId);return `<figure onclick="go('caso',{id:'${p.caseId}'})"><img src="${p.data}"><figcaption>${esc(k?k.title:'Caso')}<br>${esc(p.zone)} · ${esc(p.stage)} · ${fmtDate(p.date)}</figcaption></figure>`}).join('')||'<div class="card mut">Nenhuma foto ainda.</div>'}</div>`;
 }
 function vNovoCaso(el){
   el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ Casos</button><h2>Novo caso</h2>
@@ -935,7 +940,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 25 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 26 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 function exportBackup(){
