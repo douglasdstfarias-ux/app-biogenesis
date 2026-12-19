@@ -357,10 +357,10 @@ function vCaso(el){
     </div>
     ${fotos.length?'':'<div class="card mut" style="margin-top:10px">Nenhuma foto neste filtro.</div>'}
     <button class="sec" style="margin-top:12px" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button>
-    <div class="btnrow">
-      <button class="sec" onclick="toggleCaseStatus('${k.id}')">${k.status==='ativo'?'Encerrar caso':'Reativar caso'}</button>
-      <details><summary class="mut">Opções avançadas</summary><button class="danger" style="margin-top:10px" onclick="deleteCase('${k.id}')">Excluir caso</button></details>
-    </div>`;
+    <details style="margin-top:14px"><summary class="mut">Opções do caso</summary>
+      <button class="sec" style="margin-top:10px" onclick="toggleCaseStatus('${k.id}')">${k.status==='ativo'?'Encerrar caso':'Reativar caso'}</button>
+      <button class="danger" style="margin-top:10px" onclick="deleteCase('${k.id}')">Excluir caso</button>
+    </details>`;
 }
 function toggleCaseStatus(id){const k=caseById(id);k.status=k.status==='ativo'?'encerrado':'ativo';save();render()}
 function deleteCase(id){
