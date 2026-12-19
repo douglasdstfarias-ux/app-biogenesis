@@ -1,4 +1,4 @@
-const CACHE = 'bio-genesis-v24';
+const CACHE = 'bio-genesis-v25';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];

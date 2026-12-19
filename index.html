@@ -235,8 +235,8 @@ function vPainel(el){
     <div class="grid2">
       <button class="stat" onclick="goTab('clientes')"><b>${db.clients.length}</b>Clientes</button>
       <button class="stat" onclick="goTab('casos')"><b>${ativos.length}</b>Casos ativos</button>
-      <div class="stat"><b>${db.sessions.length}</b>Sessões</div>
-      <div class="stat"><b>${db.photos.length}</b>Fotos</div>
+      <div class="stat"><b>${db.cases.filter(k=>k.status!=='ativo').length}</b>Casos finalizados</div>
+      <div class="stat tap" onclick="goTab('casos')"><b>${db.photos.length}</b>Fotos ›</div>
     </div>
     <h3>Retornos e pendências</h3>
     ${atencao.length?atencao.map(k=>caseCard(k,avisos.get(k.id))).join('')
@@ -935,7 +935,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 24 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 25 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 function exportBackup(){
