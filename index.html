@@ -865,7 +865,7 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
   const recebido=casos.reduce((a,k)=>a+(Number(k.paidValue)||0),0);
   const quitados=casos.filter(k=>(Number(k.paidValue)||0)>=(Number(k.packageValue)||0)).length;
   const parciais=casos.filter(k=>(Number(k.paidValue)||0)>0&&(Number(k.paidValue)||0)<(Number(k.packageValue)||0)).length;
-  const abertos=casos.filter(k=!(Number(k.paidValue)||0)).length;
+  const abertos=casos.filter(k=>!(Number(k.paidValue)||0)).length;
   const parado=db.products.reduce((a,p)=>a+(Number(p.qty)||0)*(Number(p.cost)||0),0);
   const mes=today().slice(0,7);
   const saldoCaixa=db.cashflow.reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
@@ -936,7 +936,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 17 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 18 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 function exportBackup(){
