@@ -402,7 +402,8 @@ function vHomeCare(el){
   el.innerHTML=`<button class="back" onclick="goBack('caso',{id:'${k.id}'})">‹ Voltar ao caso</button><h2>Home Care</h2>
   <div class="card"><b>Nova recomendação</b>
   <form onsubmit="return saveHomeCare(event,'${k.id}')">
-    <label>Produto</label><input name="product" required placeholder="Ex.: Tônico / shampoo / ativo">
+    <label>Produto cadastrado (opcional)</label><select name="productId"><option value="">— usar texto livre abaixo —</option>${(db.products||[]).map(pr=>`<option value="${pr.id}">${esc(pr.name)} · ${esc(pr.brand||'')} · ${esc(pr.category||'outros')} · estoque ${Number(pr.qty)||0}</option>`).join('')}</select>
+    <label>Produto (texto livre)</label><input name="product" placeholder="Ex.: Tônico / shampoo / ativo">
     <label>Recomendação individualizada</label><textarea name="recommendation" placeholder="Orientação para este cliente"></textarea>
     <label>Modo de uso</label><input name="use" placeholder="Ex.: aplicar no couro cabeludo seco">
     <label>Frequência</label><input name="frequency" placeholder="Ex.: 1x ao dia, à noite">
@@ -412,7 +413,7 @@ function vHomeCare(el){
 }
 function saveHomeCare(e,caseId){
   e.preventDefault();const f=new FormData(e.target);db.homecare=db.homecare||[];
-  db.homecare.push({id:uid(),caseId,date:today(),product:f.get('product'),recommendation:f.get('recommendation'),use:f.get('use'),frequency:f.get('frequency')});
+  const _pr=(db.products||[]).find(x=>x.id===f.get('productId'));db.homecare.push({id:uid(),caseId,date:today(),productId:_pr?_pr.id:'',productName:_pr?_pr.name:'',product:_pr?_pr.name:(f.get('product')||'').trim(),recommendation:f.get('recommendation'),use:f.get('use'),frequency:f.get('frequency')});
   save();toast('Home Care salvo 👏');render();return false;
 }
 function vNovoCaso(el){
@@ -1027,7 +1028,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 33 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 34 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
