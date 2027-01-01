@@ -964,7 +964,7 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
   const parado=db.products.reduce((a,p)=>a+(Number(p.qty)||0)*(Number(p.cost)||0),0);
   const mes=today().slice(0,7);
   const saldoCaixa=db.cashflow.reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
-  const porOrigem={servico:0,produto:0,outras:0,'nao-classificado':0};db.cashflow.filter(c=>c.type!=='saida').forEach(c=>{porOrigem[c.origin in porOrigem?c.origin:'nao-classificado']+=Number(c.value)||0});const totalOrigem=Object.values(porOrigem).reduce((a,b)=>a+b,0);const saldoMes=db.cashflow.filter(c=>(c.date||'').startsWith(mes)).reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
+  const porOrigem={servico:0,produto:0,outras:0,'nao-classificado':0};db.cashflow.filter(c=>String(c.type||'entrada').toLowerCase()!=='saida'&&String(c.type||'').toLowerCase()!=='saída').forEach(c=>{const o=String(c.origin||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');porOrigem[o in porOrigem?o:'nao-classificado']+=parseMoney(c.value)||Number(c.value)||0});const totalOrigem=Object.values(porOrigem).reduce((a,b)=>a+b,0);const saldoMes=db.cashflow.filter(c=>(c.date||'').startsWith(mes)).reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
   const prodForm=p=>`<form class="formpad" onsubmit="return saveProduct(event,'${p?p.id:''}')">
     <label>Nome do produto</label><input name="name" required value="${esc(p?p.name:'')}" placeholder="Ex.: Óleo de rícino">
     <label>Marca</label><input name="brand" value="${esc(p?p.brand:'')}" placeholder="Ex.: Fox Men">
@@ -1061,7 +1061,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 50 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 51 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
