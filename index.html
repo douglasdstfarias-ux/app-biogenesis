@@ -405,7 +405,7 @@ function vHomeCare(el){
     <label>Produto cadastrado (opcional) — digite para buscar</label>
     <input id="hcSearch" placeholder="Ex.: oleo, rícino, marca..." oninput="hcFilter(this.value)" autocomplete="off">
     <input type="hidden" name="productId" id="hcProductId">
-    <div id="hcResults" class="mut"></div>
+    <div id="hcResults" style="position:relative"></div>
     <label>Produto (texto livre)</label><input name="product" placeholder="Ex.: Tônico / shampoo / ativo">
     <label>Recomendação individualizada</label><textarea name="recommendation" placeholder="Orientação para este cliente"></textarea>
     <label>Modo de uso</label><input name="use" placeholder="Ex.: aplicar no couro cabeludo seco">
@@ -1031,7 +1031,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 35 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 36 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
