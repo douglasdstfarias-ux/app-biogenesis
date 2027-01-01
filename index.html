@@ -326,6 +326,7 @@ function vCliente(el){
       <div class="btnrow" style="margin:-4px 0 14px">
         <button class="small" onclick="go('anamneseFicha',{id:'${k.id}'})">📋 Ficha de anamnese</button>
         <button class="small sec" onclick="go('anamnese',{id:'${k.id}',step:0})">Avaliação guiada</button>
+        <button class="small sec" onclick="go('homecare',{id:'${k.id}'})">🏠 Home Care</button>
       </div>`).join('')||'<div class="card mut">Nenhum caso ainda. Cria um caso para abrir a ficha de anamnese.</div>'}
     <button onclick="go('novoCaso',{clientId:'${c.id}'})">+ Novo caso</button>
     <details class="advanced"><summary>Opções avançadas</summary>
@@ -491,6 +492,7 @@ function vCaso(el){
     ${k.alert?`<div class="alertbox">⚠ <b>Sinal fora do escopo registrado:</b> ${esc(k.alert)}<br>
       <span class="mut">Encaminhar a profissional de saúde e registrar na ficha.</span></div>`:''}
     <button class="small" onclick="go('anamneseFicha',{id:'${k.id}'})">📋 Anamnese · ${anamneseStatus(k)} ›</button>
+    <div class="btnrow"><button class="sec" onclick="go('comparador',{id:'${k.id}'})">⚖ Comparar Antes/Depois</button><button class="sec" onclick="go('relatorio',{id:'${k.id}'})">📄 Relatório PDF</button><button class="sec" onclick="go('homecare',{id:'${k.id}'})">🏠 Home Care</button></div>
     <div class="btncol">
       <button onclick="go('cadeira',{id:'${k.id}'})">▶ Iniciar sessão</button>
       <div class="mut" style="text-align:center">Atendimento na cadeira: checklist do protocolo, cronômetro e foto guiada por zona.</div>
@@ -1004,7 +1006,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 30 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 31 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
