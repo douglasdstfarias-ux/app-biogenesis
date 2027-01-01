@@ -102,7 +102,7 @@ function normalize(d){
   d.photos=d.photos.map(p=>({zone:'topo',stage:'evolução',date:'',angle:'',...p}));
   d.protocols=d.protocols.map(p=>({steps:'',notes:'',...p}));
   d.products=(d.products||[]).map(p=>({name:'',brand:'',qty:0,cost:0,price:0,...p}));
-  d.cashflow=(d.cashflow||[]).map(c=>({type:'entrada',desc:'',value:0,date:'',...c}));
+  d.cashflow=(d.cashflow||[]).map(c=>({type:'entrada',desc:'',value:0,date:'',origin:'nao-classificado',category:'',...c}));
   return d;
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
@@ -1001,7 +1001,7 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
         <span class="mut">· ${esc(c.desc)} · ${fmtDate(c.date)}</span>
         <button class="small danger" onclick="deleteCash('${c.id}')">Excluir</button></div>`).join('')||'<div class="mut">Nenhum lançamento ainda.</div>'}
       <form class="formpad" onsubmit="return saveCash(event)">
-        <label>Tipo</label><select name="type"><option value="entrada">Entrada</option><option value="saida">Saída</option></select>
+        <label>Tipo</label><select name="type"><option value="entrada">Entrada</option><option value="saida">Saída</option></select><label>Origem</label><select name="origin"><option value="servico">Serviço</option><option value="produto">Produto</option><option value="outras">Outras receitas</option><option value="nao-classificado" selected>Não classificado</option></select><label>Categoria (opcional)</label><input name="category" placeholder="Ex.: pacote, venda, aluguel, material">
         <label>Descrição</label><input name="desc" required placeholder="Ex.: venda de produto">
         <label>Valor (R$)</label><input name="value" inputmode="decimal" required placeholder="Ex.: 50,00">
         <label>Data</label><input name="date" type="date" value="${today()}">
@@ -1031,9 +1031,9 @@ function saveProduct(e,id){e.preventDefault();const f=new FormData(e.target);
   showProductForm=false;save();toast('Produto salvo 👏');render();return false}
 function deleteProduct(id){db.stockMoves=db.stockMoves||[];if(db.stockMoves.some(m=>m.productId===id)){alert('Produto com movimentações não pode ser excluído, para preservar o histórico.');return}if(!confirm('Excluir este produto definitivamente?'))return;db.products=db.products.filter(p=>p.id!==id);save();render()}
 function saveCash(e){e.preventDefault();const f=new FormData(e.target);
-  db.cashflow.push({id:uid(),type:f.get('type'),desc:f.get('desc').trim(),value:parseMoney(f.get('value')),date:f.get('date')||today()});
+  db.cashflow.push({id:uid(),type:f.get('type'),desc:f.get('desc').trim(),value:parseMoney(f.get('value')),date:f.get('date')||today(),origin:f.get('origin')||'nao-classificado',category:(f.get('category')||'').trim()});
   save();toast('Lançamento salvo 👏');render();return false}
-function deleteCash(id){if(!confirm('Excluir este lançamento do caixa?'))return;db.cashflow=db.cashflow.filter(c=>c.id!==id);save();render()}
+function editCashClass(id){const c=db.cashflow.find(x=>x.id===id);if(!c)return;const o=prompt('Origem: servico, produto, outras ou nao-classificado',c.origin||'nao-classificado');if(o===null)return;c.origin=['servico','produto','outras'].includes(o.trim())?o.trim():'nao-classificado';const cat=prompt('Categoria (opcional)',c.category||'');if(cat!==null)c.category=cat.trim();save();render()}function deleteCash(id){if(!confirm('Excluir este lançamento do caixa?'))return;db.cashflow=db.cashflow.filter(c=>c.id!==id);save();render()}
 function vMais(el){
   const standalone=window.matchMedia('(display-mode: standalone)').matches;
   el.innerHTML=`<button class="back" onclick="goBack('painel')">‹ Voltar</button><h2>Mais</h2><div class="mut" style="margin-bottom:12px">Financeiro, backup, restauração e regras do app</div>${financeHtml()}
@@ -1053,7 +1053,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 47 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 48 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
