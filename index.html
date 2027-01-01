@@ -419,7 +419,7 @@ function normTxt(x){return (x||'').toString().normalize('NFD').replace(/[\u0300-
 function hcFilter(q){const box=document.getElementById('hcResults');const n=normTxt(q).trim();
  if(n.length<3){box.innerHTML='';if(!n)document.getElementById('hcProductId').value='';return}
  const res=(db.products||[]).filter(pr=>normTxt(pr.name+' '+(pr.brand||'')+' '+(pr.category||'')).includes(n));
- box.innerHTML='<div style="position:absolute;left:0;right:0;top:2px;z-index:50;background:#151515;border:1px solid #c9a227;border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)">'+(res.length?res.map(pr=>`<button type="button" class="small sec" style="display:block;width:100%;text-align:left;margin:4px 0" onclick="hcPick('${pr.id}',this)">${esc(pr.name)} · ${esc(pr.brand||'')} · ${esc(pr.category||'outros')} · estoque ${Number(pr.qty)||0}</button>`).join(''):'Nenhum produto cadastrado com esse nome. Use o texto livre abaixo.')+'</div>'}
+ box.innerHTML='<div style="display:block;margin:6px 0;background:#151515;border:1px solid #c9a227;border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)">'+(res.length?res.map(pr=>`<button type="button" class="small sec" style="display:block;width:100%;text-align:left;margin:4px 0" onclick="hcPick('${pr.id}',this)">${esc(pr.name)} · ${esc(pr.brand||'')} · ${esc(pr.category||'outros')} · estoque ${Number(pr.qty)||0}</button>`).join(''):'Nenhum produto cadastrado com esse nome. Use o texto livre abaixo.')+'</div>'}
 function hcPick(id,btn){document.getElementById('hcProductId').value=id;document.getElementById('hcSearch').value=btn.textContent.split(' · ')[0];document.getElementById('hcResults').innerHTML='<b>Produto selecionado ✓</b>'}
 function saveHomeCare(e,caseId){
   e.preventDefault();const f=new FormData(e.target);db.homecare=db.homecare||[];
@@ -1038,7 +1038,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 37 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 38 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
