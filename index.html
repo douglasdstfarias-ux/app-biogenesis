@@ -959,10 +959,12 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
     <div class="card"><b>Produtos</b>
       <div class="mut">Valor parado em estoque: <b>${fmtMoney(parado)}</b></div>
       ${db.products.map(p=>editProductId===p.id?prodForm(p):`<div style="border-top:1px solid var(--line);padding:10px 0">
-        <b>${esc(p.name)}</b>${p.brand?` <span class="mut">· ${esc(p.brand)}</span>`:''}
+        <b>${esc(p.name)}</b> <span class="mut">· ${esc(p.brand||'')} · ${esc(p.category||'outros')}${p.sku?' · '+esc(p.sku):''}</span>
         <div class="mut">Estoque: ${Number(p.qty)||0}${(Number(p.qty)||0)<=2?' <span class="chip warn">⚠ estoque baixo</span>':''} · Custo ${fmtMoney(p.cost)} · Venda ${fmtMoney(p.price)}</div>
         <div class="btnrow"><button class="small sec" onclick="editProductId='${p.id}';render()">✏️ Editar</button>
-        <button class="small danger" onclick="deleteProduct('${p.id}')">Excluir</button></div></div>`).join('')||'<div class="mut">Nenhum produto cadastrado ainda.</div>'}
+        <button class="small sec" onclick="moveProductId=moveProductId==='${p.id}'?null:'${p.id}';render()">↕ Movimentar estoque</button></div>
+        ${moveProductId===p.id?moveForm(p):''}
+        <details class="advanced"><summary>⋮ Opções</summary><button class="danger small" onclick="deleteProduct('${p.id}')">Excluir produto</button></details></div>`).join('')||'<div class="mut">Nenhum produto cadastrado ainda.</div>'}
       ${editProductId?'':(showProductForm?prodForm(null):'<button onclick="showProductForm=true;render()">+ Produto</button>')}
     </div>
     <div class="card"><b>Caixa geral</b><div class="kv">
@@ -980,11 +982,28 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
         <button>Lançar no caixa</button></form>
     </div>`;
 }
+
+let moveProductId=null;
+function ensureInitialMove(p){db.stockMoves=db.stockMoves||[];if(!db.stockMoves.some(m=>m.productId===p.id)){db.stockMoves.push({id:uid(),productId:p.id,type:'saldo inicial',qty:Number(p.qty)||0,date:today(),reason:'Saldo inicial preservado da v32'})}}
+function moveForm(p){db.stockMoves=db.stockMoves||[];const hist=db.stockMoves.filter(m=>m.productId===p.id);
+ return `<form onsubmit="return saveMove(event,'${p.id}')" style="margin-top:10px">
+ <label>Tipo</label><select name="type"><option>entrada</option><option>saída</option><option>ajuste</option></select>
+ <label>Quantidade</label><input name="qty" type="number" min="0" required>
+ <label>Data</label><input name="date" type="date" value="${today()}">
+ <label>Motivo</label><input name="reason" placeholder="Ex.: compra, uso, contagem">
+ <button>Registrar movimentação</button></form>
+ <div class="mut" style="margin-top:8px"><b>Histórico</b>${hist.map(m=>`<div>${fmtDate(m.date)} · ${esc(m.type)} · ${m.qty} · ${esc(m.reason||'')}</div>`).join('')||'<div>Sem movimentações ainda. O saldo inicial será registrado na primeira movimentação.</div>'}</div>`}
+function saveMove(e,id){e.preventDefault();const f=new FormData(e.target);const p=db.products.find(x=>x.id===id);if(!p)return false;
+ ensureInitialMove(p);const type=f.get('type'),qty=Math.abs(parseInt(f.get('qty'))||0),atual=Number(p.qty)||0;
+ if(type==='saída'&&qty>atual&&!confirm('Saída maior que o estoque disponível ('+atual+'). Confirmar mesmo assim?'))return false;
+ if(type==='entrada')p.qty=atual+qty;else if(type==='saída')p.qty=Math.max(0,atual-qty);else p.qty=qty;
+ db.stockMoves.push({id:uid(),productId:id,type,qty,date:f.get('date')||today(),reason:(f.get('reason')||'').trim()});
+ save();toast('Movimentação registrada 👏');render();return false}
 function saveProduct(e,id){e.preventDefault();const f=new FormData(e.target);
   const data={name:f.get('name').trim(),brand:f.get('brand').trim(),category:f.get('category')||'outros',sku:(f.get('sku')||'').trim(),qty:parseInt(f.get('qty'))||0,cost:parseMoney(f.get('cost')),price:parseMoney(f.get('price'))};
   if(id){Object.assign(db.products.find(p=>p.id===id),data);editProductId=null}else db.products.push({id:uid(),...data});
   showProductForm=false;save();toast('Produto salvo 👏');render();return false}
-function deleteProduct(id){if(!confirm('Excluir este produto?'))return;db.products=db.products.filter(p=>p.id!==id);save();render()}
+function deleteProduct(id){db.stockMoves=db.stockMoves||[];if(db.stockMoves.some(m=>m.productId===id)){alert('Produto com movimentações não pode ser excluído, para preservar o histórico.');return}if(!confirm('Excluir este produto definitivamente?'))return;db.products=db.products.filter(p=>p.id!==id);save();render()}
 function saveCash(e){e.preventDefault();const f=new FormData(e.target);
   db.cashflow.push({id:uid(),type:f.get('type'),desc:f.get('desc').trim(),value:parseMoney(f.get('value')),date:f.get('date')||today()});
   save();toast('Lançamento salvo 👏');render();return false}
@@ -1008,7 +1027,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 32 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 33 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
