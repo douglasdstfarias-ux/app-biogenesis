@@ -140,7 +140,7 @@ function render(){
   renderNav();
   const el=document.getElementById('app');
   ({painel:vPainel,clientes:vClientes,cliente:vCliente,casos:vCasos,caso:vCaso,
-    protocolos:vProtocolos,mais:vMais,fotos:vFotos,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
+    protocolos:vProtocolos,mais:vMais,fotos:vFotos,comparador:vComparador,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
     novoCaso:vNovoCaso,editarCaso:vEditarCaso,anamnese:vAnamnese,anamneseFicha:vAnamneseFicha,novaSessao:vNovaSessao,
     novaFoto:vNovaFoto,protocolo:vProtocolo,mensagem:vMensagem,cadeira:vCadeira}[view.tab]||vPainel)(el);
   bindDrafts(el);bindFocusScroll(el);lockExisting(el);
@@ -351,6 +351,27 @@ function vFotos(el){
   el.innerHTML=`<button class="back" onclick="goBack('painel')">‹ Voltar</button><h2>Fotos de evolução</h2>
     <div class="photos">${db.photos.filter(p=>p.data).map(p=>{const k=caseById(p.caseId);return `<figure onclick="go('caso',{id:'${p.caseId}'})"><img src="${p.data}"><figcaption>${esc(k?k.title:'Caso')}<br>${esc(p.zone)} · ${esc(p.stage)} · ${fmtDate(p.date)}</figcaption></figure>`}).join('')||'<div class="card mut">Nenhuma foto ainda.</div>'}</div>`;
 }
+
+let compState={zona:'todas',a:'',b:'',zoom:1};
+function vComparador(el){
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  const todas=photosOf(k.id).filter(p=>p.data).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  const fotos=compState.zona==='todas'?todas:todas.filter(p=>p.zone===compState.zona);
+  if(!fotos.find(p=>p.id===compState.a))compState.a=fotos[0]?.id||'';
+  if(!fotos.find(p=>p.id===compState.b))compState.b=fotos[fotos.length-1]?.id||'';
+  const A=fotos.find(p=>p.id===compState.a),B=fotos.find(p=>p.id===compState.b);
+  const zonas=[...new Set(todas.map(p=>p.zone))];
+  const opcoes=sel=>fotos.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${fmtDate(p.date)} · ${esc(p.zone)} · ${esc(p.stage)}</option>`).join('');
+  const lado=(p,titulo)=>p?`<figure style="flex:1;min-width:0"><figcaption><b>${titulo}</b><br>${fmtDate(p.date)} · ${esc(p.zone)} · ${esc(p.stage)}</figcaption><div style="overflow:auto"><img src="${p.data}" style="width:${compState.zoom*100}%;max-width:none;border-radius:10px"></div></figure>`:'<div class="mut">Sem foto</div>';
+  el.innerHTML=`<button class="back" onclick="goBack('caso',{id:'${k.id}'})">‹ Voltar ao caso</button><h2>Antes e Depois</h2>
+  <div class="card"><label>Região do couro cabeludo</label>
+  <select onchange="compState.zona=this.value;compState.a='';compState.b='';render()"><option value="todas">Todas as regiões</option>${zonas.map(z=>`<option ${compState.zona===z?'selected':''}>${esc(z)}</option>`).join('')}</select>
+  <label>Foto inicial (antes)</label><select onchange="compState.a=this.value;render()">${opcoes(compState.a)}</select>
+  <label>Foto atual (depois)</label><select onchange="compState.b=this.value;render()">${opcoes(compState.b)}</select>
+  <div class="btnrow"><button class="sec" onclick="compState.zoom=Math.max(1,compState.zoom-.5);render()">− Zoom</button><button class="sec" onclick="compState.zoom=Math.min(4,compState.zoom+.5);render()">+ Zoom (${compState.zoom}×)</button></div>
+  <div style="display:flex;gap:8px;margin-top:12px">${lado(A,'ANTES')}${lado(B,'DEPOIS')}</div>
+  <p class="mut">Histórico: ${todas.length} foto(s) neste caso, em ordem de data. As fotos originais não são alteradas nem comprimidas pelo comparador.</p></div>`;
+}
 function vNovoCaso(el){
   el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ Casos</button><h2>Novo caso</h2>
   <form data-draft="novo-caso" data-draft-label="Novo caso" class="formpad" onsubmit="return saveCase(event)">
@@ -473,7 +494,7 @@ function vCaso(el){
       ${fotos.filter(p=>p.data).map(p=>`<figure><img src="${p.data}" alt=""><figcaption>${esc(p.zone)} · ${esc(p.stage)}<br>${fmtDate(p.date)}${p.angle?'<br>'+esc(p.angle):''}</figcaption>${editFotos?`<select onchange="updatePhoto('${p.id}','zone',this.value)">${['topo','entradas','frontal','coroa','barba','laterais','outra'].map(z=>`<option ${p.zone===z?'selected':''}>${z}</option>`).join('')}</select><select onchange="updatePhoto('${p.id}','stage',this.value)">${['antes','avaliação','evolução','depois'].map(z=>`<option ${p.stage===z?'selected':''}>${z}</option>`).join('')}</select><button class="danger small" onclick="deletePhoto('${p.id}')">Excluir foto</button>`:''}</figure>`).join('')}
     </div>
     ${fotos.filter(p=>p.data).length?'':'<div class="card mut" style="margin-top:10px">Nenhuma foto neste filtro.</div>'}
-    <div class="btnrow" style="margin-top:12px"><button class="sec" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button><button class="sec" onclick="editFotos=!editFotos;render()">${editFotos?'Concluir edição':'✏️ Editar fotos'}</button></div>
+    <div class="btnrow" style="margin-top:12px"><button class="sec" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button><button class="sec" onclick="go('comparador',{id:'${k.id}'})">⚖ Comparar antes/depois</button><button class="sec" onclick="editFotos=!editFotos;render()">${editFotos?'Concluir edição':'✏️ Editar fotos'}</button></div>
     <details class="advanced"><summary>Opções do caso</summary>
       <div class="card" style="margin-top:10px"><b>Encerrar caso</b>
         <div class="mut">Marca o caso como encerrado. Nada é apagado.</div>
@@ -941,7 +962,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 27 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 28 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
