@@ -1048,12 +1048,12 @@ function vMais(el){
         <button class="sec" onclick="document.getElementById('importFile').click()">Importar backup</button>
       </div>
       ${backupState?`<div class="mut" style="margin-top:10px"><b>${backupState.name}</b> · ${Math.max(1,Math.round(backupState.size/1024))} KB</div><div class="btnrow"><a class="btn" href="${backupState.url}" download="${backupState.name}" onclick="setTimeout(()=>toast('Download do backup iniciado 👏'),300)">⬇ Baixar backup</a><button class="sec" onclick="compartilharBackup()">Compartilhar backup</button></div>`:''}
-      <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importBackup(this)"></div>
+      <div id="importConfirm"></div><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importBackup(this)"></div>
     <div class="card"><b>Como documentar bem</b><div class="mut">
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 46 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 47 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
@@ -1073,13 +1073,12 @@ async function compartilharBackup(){
     catch(e){if(e.name!=='AbortError')toast('Compartilhar não funcionou — usa Baixar backup')}
   }else toast('Compartilhar não suportado aqui — usa Baixar backup');
 }
-function importBackup(input){
+function confirmImport(){if(!window._pendingImport)return;db=normalize(window._pendingImport);window._pendingImport=null;save();toast('Backup importado 👏');goTab('painel')}function cancelImport(){window._pendingImport=null;const el=document.getElementById('importConfirm');if(el)el.innerHTML='';toast('Importação cancelada')}function importBackup(input){
   const file=input.files[0];if(!file)return;
   file.text().then(txt=>{
     try{const data=JSON.parse(txt),incoming=data.db||data;
       if(!incoming||!Array.isArray(incoming.clients))throw new Error('formato');
-      if(!confirm('Importar substitui os dados atuais deste aparelho. Continuar?'))return;
-      db=normalize(incoming);save();toast('Backup importado 👏');goTab('painel');
+      window._pendingImport=incoming;const el=document.getElementById('importConfirm');if(el){el.innerHTML='<div class="card" style="border-color:#e0a800;margin-top:10px"><b>Confirmar restauração</b><div>Clientes: '+(incoming.clients||[]).length+' · Casos: '+(incoming.cases||[]).length+' · Produtos: '+(incoming.products||[]).length+'</div><div>Isso substitui os dados atuais deste aparelho.</div><div class="btnrow"><button onclick="confirmImport()">Confirmar substituição</button><button class="sec" onclick="cancelImport()">Cancelar</button></div></div>'}
     }catch(e){toast('Arquivo de backup inválido')}
   });
 }
