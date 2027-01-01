@@ -998,7 +998,8 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
       <div><span class="mut">Saldo do mês</span><b>${fmtMoney(saldoMes)}</b></div></div>
       ${db.cashflow.slice().sort((a,b)=>(a.date||'')<(b.date||'')?1:-1).map(c=>`<div style="border-top:1px solid var(--line);padding:10px 0">
         <b style="color:${c.type==='saida'?'#ff8a8a':'var(--gold2)'}">${c.type==='saida'?'−':'+'} ${fmtMoney(c.value)}</b>
-        <span class="mut">· ${esc(c.desc)} · ${fmtDate(c.date)}</span>
+        <span class="mut">· ${esc(c.desc)} · ${fmtDate(c.date)} · ${esc({servico:'Serviço',produto:'Produto',outras:'Outras receitas'}[c.origin]||'Não classificado')}${c.category?' · '+esc(c.category):''}</span>
+        <button class="small sec" onclick="editCashClass('${c.id}')">Classificar</button>
         <button class="small danger" onclick="deleteCash('${c.id}')">Excluir</button></div>`).join('')||'<div class="mut">Nenhum lançamento ainda.</div>'}
       <form class="formpad" onsubmit="return saveCash(event)">
         <label>Tipo</label><select name="type"><option value="entrada">Entrada</option><option value="saida">Saída</option></select><label>Origem</label><select name="origin"><option value="servico">Serviço</option><option value="produto">Produto</option><option value="outras">Outras receitas</option><option value="nao-classificado" selected>Não classificado</option></select><label>Categoria (opcional)</label><input name="category" placeholder="Ex.: pacote, venda, aluguel, material">
@@ -1053,7 +1054,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 48 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 49 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
