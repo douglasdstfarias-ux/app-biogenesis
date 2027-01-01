@@ -964,7 +964,7 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
   const parado=db.products.reduce((a,p)=>a+(Number(p.qty)||0)*(Number(p.cost)||0),0);
   const mes=today().slice(0,7);
   const saldoCaixa=db.cashflow.reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
-  const porOrigem={servico:0,produto:0,outras:0,'nao-classificado':0};db.cashflow.filter(c=>String(c.type||'entrada').toLowerCase()!=='saida'&&String(c.type||'').toLowerCase()!=='saída').forEach(c=>{const o=String(c.origin||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');porOrigem[o in porOrigem?o:'nao-classificado']+=parseMoney(c.value)||Number(c.value)||0});const totalOrigem=Object.values(porOrigem).reduce((a,b)=>a+b,0);const saldoMes=db.cashflow.filter(c=>(c.date||'').startsWith(mes)).reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
+  const porOrigem={servico:0,produto:0,outras:0,'nao-classificado':0};db.cashflow.filter(c=>String(c.type||'entrada').toLowerCase()!=='saida'&&String(c.type||'').toLowerCase()!=='saída').forEach(c=>{const o=String(c.origin||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');porOrigem[(o==='produto'&&!c.moveId)?'nao-classificado':(o in porOrigem?o:'nao-classificado')]+=parseMoney(c.value)||Number(c.value)||0});const totalOrigem=Object.values(porOrigem).reduce((a,b)=>a+b,0);const saldoMes=db.cashflow.filter(c=>(c.date||'').startsWith(mes)).reduce((a,c)=>a+(c.type==='saida'?-1:1)*(Number(c.value)||0),0);
   const prodForm=p=>`<form class="formpad" onsubmit="return saveProduct(event,'${p?p.id:''}')">
     <label>Nome do produto</label><input name="name" required value="${esc(p?p.name:'')}" placeholder="Ex.: Óleo de rícino">
     <label>Marca</label><input name="brand" value="${esc(p?p.brand:'')}" placeholder="Ex.: Fox Men">
@@ -1039,7 +1039,7 @@ function saveProduct(e,id){e.preventDefault();const f=new FormData(e.target);
   showProductForm=false;save();toast('Produto salvo 👏');render();return false}
 function deleteProduct(id){db.stockMoves=db.stockMoves||[];if(db.stockMoves.some(m=>m.productId===id)){alert('Produto com movimentações não pode ser excluído, para preservar o histórico.');return}if(!confirm('Excluir este produto definitivamente?'))return;db.products=db.products.filter(p=>p.id!==id);save();render()}
 function saveCash(e){e.preventDefault();const f=new FormData(e.target);
-  db.cashflow.push({id:uid(),type:f.get('type'),desc:f.get('desc').trim(),value:parseMoney(f.get('value')),date:f.get('date')||today(),origin:f.get('origin')||'nao-classificado',category:(f.get('category')||'').trim()});
+  if(f.get('origin')==='produto'&&f.get('type')!=='saida'){toast('Venda de produto: use Vender produto no estoque');return false}db.cashflow.push({id:uid(),type:f.get('type'),desc:f.get('desc').trim(),value:parseMoney(f.get('value')),date:f.get('date')||today(),origin:f.get('origin')||'nao-classificado',category:(f.get('category')||'').trim()});
   save();toast('Lançamento salvo 👏');render();return false}
 function editCashClass(id){const c=db.cashflow.find(x=>x.id===id);if(!c)return;const o=prompt('Origem: servico, produto, outras ou nao-classificado',c.origin||'nao-classificado');if(o===null)return;c.origin=['servico','produto','outras'].includes(o.trim())?o.trim():'nao-classificado';const cat=prompt('Categoria (opcional)',c.category||'');if(cat!==null)c.category=cat.trim();save();render()}function sellProduct(id){const pr=db.products.find(x=>x.id===id);if(!pr)return;const qty=parseInt(prompt('Quantidade vendida','1'))||0;if(qty<=0)return;if(qty>(Number(pr.qty)||0)){toast('Estoque insuficiente');return}const price=parseMoney(prompt('Preço de venda por unidade (R$)',String(pr.price||0)));if(!(price>0))return;const moveId=uid();if(db.cashflow.some(c=>c.moveId===moveId))return;pr.qty=(Number(pr.qty)||0)-qty;db.stockMoves=db.stockMoves||[];db.stockMoves.push({id:moveId,productId:id,type:'saída',qty:qty,date:today(),reason:'Venda de produto',salePrice:price,saleCost:Number(pr.cost)||0,productName:pr.name});db.cashflow.push({id:uid(),type:'entrada',desc:'Venda: '+pr.name,value:price*qty,date:today(),origin:'produto',category:'venda',moveId:moveId,productId:id,productName:pr.name,salePrice:price,saleCost:Number(pr.cost)||0,qty:qty});save();toast('Venda registrada 👏');render()}
 function deleteCash(id){if(!confirm('Excluir este lançamento do caixa?'))return;db.cashflow=db.cashflow.filter(c=>c.id!==id);save();render()}
@@ -1062,7 +1062,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 52 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 53 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
