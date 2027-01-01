@@ -942,6 +942,8 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
   const prodForm=p=>`<form class="formpad" onsubmit="return saveProduct(event,'${p?p.id:''}')">
     <label>Nome do produto</label><input name="name" required value="${esc(p?p.name:'')}" placeholder="Ex.: Óleo de rícino">
     <label>Marca</label><input name="brand" value="${esc(p?p.brand:'')}" placeholder="Ex.: Fox Men">
+        <label>Categoria</label><select name="category">${['shampoo','condicionador','tônico','ativo','cosmético','equipamento','descartável','outros'].map(c=>`<option ${p&&p.category===c?'selected':''}>${c}</option>`).join('')}</select>
+        <label>Código/SKU (opcional)</label><input name="sku" value="${esc(p?p.sku||'':'')}" placeholder="Ex.: BG-001">
     <label>Quantidade em estoque</label><input name="qty" type="number" min="0" step="1" value="${p?p.qty:''}" placeholder="Ex.: 12">
     <label>Custo (R$)</label><input name="cost" inputmode="decimal" value="${p?String(p.cost).replace('.',','):''}" placeholder="Ex.: 8,00">
     <label>Preço de venda (R$)</label><input name="price" inputmode="decimal" value="${p?String(p.price).replace('.',','):''}" placeholder="Ex.: 35,00">
@@ -979,7 +981,7 @@ function financeHtml(){db.products=db.products||[];db.cashflow=db.cashflow||[];
     </div>`;
 }
 function saveProduct(e,id){e.preventDefault();const f=new FormData(e.target);
-  const data={name:f.get('name').trim(),brand:f.get('brand').trim(),qty:parseInt(f.get('qty'))||0,cost:parseMoney(f.get('cost')),price:parseMoney(f.get('price'))};
+  const data={name:f.get('name').trim(),brand:f.get('brand').trim(),category:f.get('category')||'outros',sku:(f.get('sku')||'').trim(),qty:parseInt(f.get('qty'))||0,cost:parseMoney(f.get('cost')),price:parseMoney(f.get('price'))};
   if(id){Object.assign(db.products.find(p=>p.id===id),data);editProductId=null}else db.products.push({id:uid(),...data});
   showProductForm=false;save();toast('Produto salvo 👏');render();return false}
 function deleteProduct(id){if(!confirm('Excluir este produto?'))return;db.products=db.products.filter(p=>p.id!==id);save();render()}
@@ -1006,7 +1008,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 31 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 32 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
