@@ -423,7 +423,26 @@ function hcFilter(q){const box=document.getElementById('hcResults');const n=norm
 function hcPick(id,btn){document.getElementById('hcProductId').value=id;document.getElementById('hcSearch').value=btn.textContent.split(' · ')[0];document.getElementById('hcResults').innerHTML='<b>Produto selecionado ✓</b>'}
 function saveHomeCare(e,caseId){
   e.preventDefault();const f=new FormData(e.target);db.homecare=db.homecare||[];
-  const _pr=(db.products||[]).find(x=>x.id===f.get('productId'));db.homecare.push({id:uid(),caseId,date:today(),productId:_pr?_pr.id:'',productName:_pr?_pr.name:'',product:_pr?_pr.name:(f.get('product')||'').trim(),recommendation:f.get('recommendation'),use:f.get('use'),frequency:f.get('frequency')});
+  const _pr=(db.products||[]).find(x=>x.id===f.get('productId'));
+  const rec={id:uid(),caseId,date:today(),productId:_pr?_pr.id:'',productName:_pr?_pr.name:'',product:_pr?_pr.name:(f.get('product')||'').trim(),recommendation:f.get('recommendation'),use:f.get('use'),frequency:f.get('frequency'),stockDecision:'',stockMoveId:''};
+  db.homecare.push(rec);
+  if(_pr&&!rec.stockMoveId){
+    const saldo=Number(_pr.qty)||0;
+    if(saldo<=0){alert('Produto '+_pr.name+' com estoque zero. Baixa bloqueada; recomendação salva normalmente.');rec.stockDecision='bloqueada-estoque-zero'}
+    else{
+      const q=prompt('Dar baixa no estoque?\nProduto: '+_pr.name+'\nSaldo atual: '+saldo+'\nQuantidade da baixa (edite se precisar). Toque Cancelar para NÃO baixar.','1');
+      if(q===null){rec.stockDecision='recusada'}
+      else{
+        let qty=Math.abs(parseInt(q)||0);
+        if(qty>saldo){if(confirm('Estoque insuficiente. Saldo disponível: '+saldo+'. Quantidade solicitada: '+qty+'.\nOK = baixar somente '+saldo+' (baixa parcial). Cancelar = não baixar.'))qty=saldo;else qty=0}
+        if(qty>0&&confirm('Confirmar baixa de '+qty+' unidade(s) de '+_pr.name+'? Saldo atual: '+saldo+'.')){
+          ensureInitialMove(_pr);_pr.qty=Math.max(0,saldo-qty);
+          const mv={id:uid(),productId:_pr.id,type:'saída',qty,date:today(),reason:'Home Care',caseId,homecareId:rec.id};
+          db.stockMoves.push(mv);rec.stockMoveId=mv.id;rec.stockDecision='baixada';rec.stockQty=qty;
+        }else rec.stockDecision='recusada';
+      }
+    }
+  }
   save();toast('Home Care salvo 👏');render();return false;
 }
 function vNovoCaso(el){
@@ -1038,7 +1057,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 38 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 39 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
