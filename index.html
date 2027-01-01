@@ -140,7 +140,7 @@ function render(){
   renderNav();
   const el=document.getElementById('app');
   ({painel:vPainel,clientes:vClientes,cliente:vCliente,casos:vCasos,caso:vCaso,
-    protocolos:vProtocolos,mais:vMais,fotos:vFotos,comparador:vComparador,relatorio:vRelatorio,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
+    protocolos:vProtocolos,mais:vMais,fotos:vFotos,comparador:vComparador,relatorio:vRelatorio,homecare:vHomeCare,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
     novoCaso:vNovoCaso,editarCaso:vEditarCaso,anamnese:vAnamnese,anamneseFicha:vAnamneseFicha,novaSessao:vNovaSessao,
     novaFoto:vNovaFoto,protocolo:vProtocolo,mensagem:vMensagem,cadeira:vCadeira}[view.tab]||vPainel)(el);
   bindDrafts(el);bindFocusScroll(el);lockExisting(el);
@@ -388,10 +388,31 @@ function vRelatorio(el){
     ${A&&B&&A.id!==B.id?`<h3 style="color:#c9a227">Antes e Depois</h3><div style="display:flex;gap:8px"><figure style="flex:1"><img src="${A.data}" style="width:100%;border-radius:10px"><figcaption>ANTES · ${fmtDate(A.date)} · ${esc(A.zone)}</figcaption></figure><figure style="flex:1"><img src="${B.data}" style="width:100%;border-radius:10px"><figcaption>DEPOIS · ${fmtDate(B.date)} · ${esc(B.zone)}</figcaption></figure></div>`:''}
     <h3 style="color:#c9a227">Fotografias de evolução (${fotos.length})</h3>
     <div class="photos">${fotos.map(p=>`<figure><img src="${p.data}"><figcaption>${fmtDate(p.date)} · ${esc(p.zone)} · ${esc(p.stage)}${p.angle?'<br>'+esc(p.angle):''}</figcaption></figure>`).join('')||'<p>Sem fotos.</p>'}</div>
-    <p class="mut">Observações do especialista: ${esc(k.notes||'—')}<br>Relatório gerado em ${fmtDate(today())} · Bio Genesis Lab</p>
+    ${(db.homecare||[]).filter(h=>h.caseId===k.id).length?`<h3 style="color:#c9a227">Home Care</h3>${(db.homecare||[]).filter(h=>h.caseId===k.id).map(h=>`<p><b>${esc(h.product)}</b> — ${esc(h.recommendation||'')}<br>Uso: ${esc(h.use||'—')} · Frequência: ${esc(h.frequency||'—')}</p>`).join('')}`:''}<p class="mut">Observações do especialista: ${esc(k.notes||'—')}<br>Relatório gerado em ${fmtDate(today())} · Bio Genesis Lab</p>
   </div>
   <div class="btnrow noprint"><button onclick="window.print()">⬇ Baixar / Salvar PDF</button><button class="sec" onclick="navigator.share?navigator.share({title:'Relatório Bio Genesis',text:'Relatório do caso ${esc(k.title||'')} — Bio Genesis Lab'}):toast('Compartilhar não suportado aqui')">Compartilhar</button></div>
   <p class="mut noprint">Ao tocar Baixar, escolhe “Salvar como PDF” na tela de impressão do Android.</p>`;
+}
+
+function vHomeCare(el){
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  db.homecare=db.homecare||[];
+  const lista=db.homecare.filter(h=>h.caseId===k.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  el.innerHTML=`<button class="back" onclick="goBack('caso',{id:'${k.id}'})">‹ Voltar ao caso</button><h2>Home Care</h2>
+  <div class="card"><b>Nova recomendação</b>
+  <form onsubmit="return saveHomeCare(event,'${k.id}')">
+    <label>Produto</label><input name="product" required placeholder="Ex.: Tônico / shampoo / ativo">
+    <label>Recomendação individualizada</label><textarea name="recommendation" placeholder="Orientação para este cliente"></textarea>
+    <label>Modo de uso</label><input name="use" placeholder="Ex.: aplicar no couro cabeludo seco">
+    <label>Frequência</label><input name="frequency" placeholder="Ex.: 1x ao dia, à noite">
+    <button>Salvar recomendação</button></form></div>
+  <h3>Histórico (${lista.length})</h3>
+  ${lista.map(h=>`<div class="card"><b>${esc(h.product)}</b><div class="mut">${fmtDate(h.date)}</div><p>${esc(h.recommendation||'')}</p><p><b>Uso:</b> ${esc(h.use||'—')}<br><b>Frequência:</b> ${esc(h.frequency||'—')}</p></div>`).join('')||'<div class="card mut">Nenhuma recomendação ainda.</div>'}`;
+}
+function saveHomeCare(e,caseId){
+  e.preventDefault();const f=new FormData(e.target);db.homecare=db.homecare||[];
+  db.homecare.push({id:uid(),caseId,date:today(),product:f.get('product'),recommendation:f.get('recommendation'),use:f.get('use'),frequency:f.get('frequency')});
+  save();toast('Home Care salvo 👏');render();return false;
 }
 function vNovoCaso(el){
   el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ Casos</button><h2>Novo caso</h2>
@@ -515,7 +536,7 @@ function vCaso(el){
       ${fotos.filter(p=>p.data).map(p=>`<figure><img src="${p.data}" alt=""><figcaption>${esc(p.zone)} · ${esc(p.stage)}<br>${fmtDate(p.date)}${p.angle?'<br>'+esc(p.angle):''}</figcaption>${editFotos?`<select onchange="updatePhoto('${p.id}','zone',this.value)">${['topo','entradas','frontal','coroa','barba','laterais','outra'].map(z=>`<option ${p.zone===z?'selected':''}>${z}</option>`).join('')}</select><select onchange="updatePhoto('${p.id}','stage',this.value)">${['antes','avaliação','evolução','depois'].map(z=>`<option ${p.stage===z?'selected':''}>${z}</option>`).join('')}</select><button class="danger small" onclick="deletePhoto('${p.id}')">Excluir foto</button>`:''}</figure>`).join('')}
     </div>
     ${fotos.filter(p=>p.data).length?'':'<div class="card mut" style="margin-top:10px">Nenhuma foto neste filtro.</div>'}
-    <div class="btnrow" style="margin-top:12px"><button class="sec" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button><button class="sec" onclick="go('comparador',{id:'${k.id}'})">⚖ Comparar antes/depois</button><button class="sec" onclick="go('relatorio',{id:'${k.id}'})">📄 Relatório PDF</button><button class="sec" onclick="editFotos=!editFotos;render()">${editFotos?'Concluir edição':'✏️ Editar fotos'}</button></div>
+    <div class="btnrow" style="margin-top:12px"><button class="sec" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button><button class="sec" onclick="go('comparador',{id:'${k.id}'})">⚖ Comparar antes/depois</button><button class="sec" onclick="go('relatorio',{id:'${k.id}'})">📄 Relatório PDF</button><button class="sec" onclick="go('homecare',{id:'${k.id}'})">🏠 Home Care</button><button class="sec" onclick="editFotos=!editFotos;render()">${editFotos?'Concluir edição':'✏️ Editar fotos'}</button></div>
     <details class="advanced"><summary>Opções do caso</summary>
       <div class="card" style="margin-top:10px"><b>Encerrar caso</b>
         <div class="mut">Marca o caso como encerrado. Nada é apagado.</div>
@@ -983,7 +1004,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 29 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 30 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
