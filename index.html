@@ -80,7 +80,7 @@ details.advanced{margin-top:18px}details.advanced summary{color:var(--mut);font-
 .timer{font-size:44px;font-weight:800;text-align:center;color:var(--gold2);font-variant-numeric:tabular-nums;margin:10px 0}
 .bannerprev{width:100%;border-radius:16px;border:1px solid #4a3f16}
 @media print{header,nav,.noprint{display:none!important}body{padding:0;background:#fff;color:#111}main{max-width:none}.card{background:#fff;border-color:#ccc;color:#111}.mut{color:#444}.field .fl{color:#7a5c00}h2,h3{color:#111}}
-</style>
+@media print{.noprint,nav,.tabs{display:none!important}body{background:#fff}}</style>
 </head>
 <body>
 <header><img src="icons/icon-192.png" alt="Bio Genesis"><div><small>Bio Genesis</small><h1>App Bio Genesis</h1></div></header>
@@ -140,7 +140,7 @@ function render(){
   renderNav();
   const el=document.getElementById('app');
   ({painel:vPainel,clientes:vClientes,cliente:vCliente,casos:vCasos,caso:vCaso,
-    protocolos:vProtocolos,mais:vMais,fotos:vFotos,comparador:vComparador,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
+    protocolos:vProtocolos,mais:vMais,fotos:vFotos,comparador:vComparador,relatorio:vRelatorio,novoCliente:vNovoCliente,editarCliente:vEditarCliente,
     novoCaso:vNovoCaso,editarCaso:vEditarCaso,anamnese:vAnamnese,anamneseFicha:vAnamneseFicha,novaSessao:vNovaSessao,
     novaFoto:vNovaFoto,protocolo:vProtocolo,mensagem:vMensagem,cadeira:vCadeira}[view.tab]||vPainel)(el);
   bindDrafts(el);bindFocusScroll(el);lockExisting(el);
@@ -372,6 +372,27 @@ function vComparador(el){
   <div style="display:flex;gap:8px;margin-top:12px">${lado(A,'ANTES')}${lado(B,'DEPOIS')}</div>
   <p class="mut">Histórico: ${todas.length} foto(s) neste caso, em ordem de data. As fotos originais não são alteradas nem comprimidas pelo comparador.</p></div>`;
 }
+
+function vRelatorio(el){
+  const k=caseById(view.id);if(!k)return goTab('casos');
+  const c=clientById(k.clientId)||{};const fotos=photosOf(k.id).filter(p=>p.data).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const sessoes=(db.sessions||[]).filter(x=>x.caseId===k.id);
+  const A=fotos[0],B=fotos[fotos.length-1];
+  el.innerHTML=`<button class="back noprint" onclick="goBack('caso',{id:'${k.id}'})">‹ Voltar ao caso</button>
+  <div class="card" id="relatorioPdf" style="background:#0b0b0b;color:#fff;border:1px solid #c9a227">
+    <div style="text-align:center"><b style="color:#c9a227;font-size:22px">BIOGENESIS LAB</b><div class="mut">Sistema Avançado de Tratamento e Terapia Capilar</div></div>
+    <h2 style="color:#c9a227">Relatório do caso</h2>
+    <p><b>Cliente:</b> ${esc(c.name||'—')}<br><b>Caso:</b> ${esc(k.title||'')}<br><b>Queixa:</b> ${esc(k.complaint||'—')}<br><b>Início:</b> ${fmtDate(k.createdAt||k.startDate)} · <b>Próximo retorno:</b> ${fmtDate(k.nextReturn)}</p>
+    <h3 style="color:#c9a227">Sessões (${sessoes.length})</h3>
+    ${sessoes.map(x=>`<p>${fmtDate(x.date)} — ${esc(x.summary||x.notes||'Sessão registrada')}</p>`).join('')||'<p>Sem sessões registradas.</p>'}
+    ${A&&B&&A.id!==B.id?`<h3 style="color:#c9a227">Antes e Depois</h3><div style="display:flex;gap:8px"><figure style="flex:1"><img src="${A.data}" style="width:100%;border-radius:10px"><figcaption>ANTES · ${fmtDate(A.date)} · ${esc(A.zone)}</figcaption></figure><figure style="flex:1"><img src="${B.data}" style="width:100%;border-radius:10px"><figcaption>DEPOIS · ${fmtDate(B.date)} · ${esc(B.zone)}</figcaption></figure></div>`:''}
+    <h3 style="color:#c9a227">Fotografias de evolução (${fotos.length})</h3>
+    <div class="photos">${fotos.map(p=>`<figure><img src="${p.data}"><figcaption>${fmtDate(p.date)} · ${esc(p.zone)} · ${esc(p.stage)}${p.angle?'<br>'+esc(p.angle):''}</figcaption></figure>`).join('')||'<p>Sem fotos.</p>'}</div>
+    <p class="mut">Observações do especialista: ${esc(k.notes||'—')}<br>Relatório gerado em ${fmtDate(today())} · Bio Genesis Lab</p>
+  </div>
+  <div class="btnrow noprint"><button onclick="window.print()">⬇ Baixar / Salvar PDF</button><button class="sec" onclick="navigator.share?navigator.share({title:'Relatório Bio Genesis',text:'Relatório do caso ${esc(k.title||'')} — Bio Genesis Lab'}):toast('Compartilhar não suportado aqui')">Compartilhar</button></div>
+  <p class="mut noprint">Ao tocar Baixar, escolhe “Salvar como PDF” na tela de impressão do Android.</p>`;
+}
 function vNovoCaso(el){
   el.innerHTML=`<button class="back" onclick="goBack('casos')">‹ Casos</button><h2>Novo caso</h2>
   <form data-draft="novo-caso" data-draft-label="Novo caso" class="formpad" onsubmit="return saveCase(event)">
@@ -494,7 +515,7 @@ function vCaso(el){
       ${fotos.filter(p=>p.data).map(p=>`<figure><img src="${p.data}" alt=""><figcaption>${esc(p.zone)} · ${esc(p.stage)}<br>${fmtDate(p.date)}${p.angle?'<br>'+esc(p.angle):''}</figcaption>${editFotos?`<select onchange="updatePhoto('${p.id}','zone',this.value)">${['topo','entradas','frontal','coroa','barba','laterais','outra'].map(z=>`<option ${p.zone===z?'selected':''}>${z}</option>`).join('')}</select><select onchange="updatePhoto('${p.id}','stage',this.value)">${['antes','avaliação','evolução','depois'].map(z=>`<option ${p.stage===z?'selected':''}>${z}</option>`).join('')}</select><button class="danger small" onclick="deletePhoto('${p.id}')">Excluir foto</button>`:''}</figure>`).join('')}
     </div>
     ${fotos.filter(p=>p.data).length?'':'<div class="card mut" style="margin-top:10px">Nenhuma foto neste filtro.</div>'}
-    <div class="btnrow" style="margin-top:12px"><button class="sec" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button><button class="sec" onclick="go('comparador',{id:'${k.id}'})">⚖ Comparar antes/depois</button><button class="sec" onclick="editFotos=!editFotos;render()">${editFotos?'Concluir edição':'✏️ Editar fotos'}</button></div>
+    <div class="btnrow" style="margin-top:12px"><button class="sec" onclick="go('novaFoto',{id:'${k.id}'})">+ Adicionar foto</button><button class="sec" onclick="go('comparador',{id:'${k.id}'})">⚖ Comparar antes/depois</button><button class="sec" onclick="go('relatorio',{id:'${k.id}'})">📄 Relatório PDF</button><button class="sec" onclick="editFotos=!editFotos;render()">${editFotos?'Concluir edição':'✏️ Editar fotos'}</button></div>
     <details class="advanced"><summary>Opções do caso</summary>
       <div class="card" style="margin-top:10px"><b>Encerrar caso</b>
         <div class="mut">Marca o caso como encerrado. Nada é apagado.</div>
@@ -962,7 +983,7 @@ function vMais(el){
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 28 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 29 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 let backupState=null;
