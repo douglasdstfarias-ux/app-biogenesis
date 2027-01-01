@@ -932,21 +932,34 @@ function vMais(el){
     <div class="card"><b>Backup completo</b>
       <div class="mut">Os dados ficam salvos neste aparelho. Exporta o backup de vez em quando e guarda o arquivo fora do celular.</div>
       <div class="btnrow">
-        <button onclick="exportBackup()">Exportar backup</button>
+        <button onclick="exportBackup()">Gerar backup</button>
         <button class="sec" onclick="document.getElementById('importFile').click()">Importar backup</button>
       </div>
+      ${backupState?`<div class="mut" style="margin-top:10px"><b>${backupState.name}</b> · ${Math.max(1,Math.round(backupState.size/1024))} KB</div><div class="btnrow"><a class="btn" href="${backupState.url}" download="${backupState.name}" onclick="setTimeout(()=>toast('Download do backup iniciado 👏'),300)">⬇ Baixar backup</a><button class="sec" onclick="compartilharBackup()">Compartilhar backup</button></div>`:''}
       <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importBackup(this)"></div>
     <div class="card"><b>Como documentar bem</b><div class="mut">
       Mesma luz e ângulo nas fotos · consentimentos separados · registrar a sessão no dia com parâmetros reais ·
       marcar o retorno antes de sair da cadeira · backup fora do celular.</div></div>
     <div class="notice">Escopo Bio Genesis: este app registra avaliação e cuidado capilar. Não faz diagnóstico de doença nem prescreve medicamento.</div>
-    <div class="card mut">App Bio Genesis · versão 26 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
+    <div class="card mut">App Bio Genesis · versão 27 · teste do Douglas · dados locais neste aparelho, sem envio para servidor.</div>`;
 }
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
+let backupState=null;
 function exportBackup(){
-  const blob=new Blob([JSON.stringify({app:'bio-genesis',version:1,exportedAt:new Date().toISOString(),db},null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='backup-bio-genesis-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exportado 👏');
+  const json=JSON.stringify({app:'bio-genesis',version:1,exportedAt:new Date().toISOString(),db},null,2);
+  const name='backup-bio-genesis-'+today()+'.json';
+  const blob=new Blob([json],{type:'application/json'});
+  if(backupState&&backupState.url)URL.revokeObjectURL(backupState.url);
+  backupState={blob,name,url:URL.createObjectURL(blob),size:blob.size};
+  render();toast('Backup pronto: '+name+' ('+Math.max(1,Math.round(blob.size/1024))+' KB)');
+}
+async function compartilharBackup(){
+  if(!backupState)return toast('Gera o backup primeiro');
+  const file=new File([backupState.blob],backupState.name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Backup Bio Genesis'});toast('Backup compartilhado 👏')}
+    catch(e){if(e.name!=='AbortError')toast('Compartilhar não funcionou — usa Baixar backup')}
+  }else toast('Compartilhar não suportado aqui — usa Baixar backup');
 }
 function importBackup(input){
   const file=input.files[0];if(!file)return;
